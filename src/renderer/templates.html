@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+  <title>Templates</title>
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="templates.css">
+</head>
+<body class="tpl-manager">
+  <div id="tm">
+    <aside id="tm-list">
+      <div id="tm-items"></div>
+      <div class="tm-list-actions">
+        <button id="tm-new" class="primary">+ <span data-i18n="tpl.new"></span></button>
+        <button id="tm-import" data-i18n="tpl.import"></button>
+      </div>
+    </aside>
+    <main id="tm-detail">
+      <div class="tm-head">
+        <h2 id="tm-name"></h2>
+        <span class="spacer"></span>
+        <button id="tm-try" data-i18n="tpl.test"></button>
+        <button id="tm-default-preview"></button>
+        <button id="tm-default-export"></button>
+        <button id="tm-duplicate" data-i18n="tpl.duplicate"></button>
+        <button id="tm-reveal" data-i18n="tpl.reveal"></button>
+        <button id="tm-delete" data-i18n="tpl.delete"></button>
+        <button id="tm-save" class="primary" data-i18n="tpl.save"></button>
+      </div>
+      <p id="tm-readonly" class="notice" data-i18n="tpl.readonly"></p>
+      <form id="tm-form" autocomplete="off"></form>
+      <p id="tm-empty" class="notice" style="display:none"></p>
+    </main>
+  </div>
+  <script src="templates.js"></script>
+</body>
+</html>

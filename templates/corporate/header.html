@@ -1,0 +1,14 @@
+<style>
+  .hdr-logo { height: 13mm; margin-bottom: 3mm; }
+  .hdr-logo img { height: 13mm; max-width: 60mm; object-fit: contain; object-position: left center; }
+  .hdr { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .hdr th, .hdr td { border: 0.75pt solid #b4b6cb; height: 8.5mm; padding: 0 3mm; text-align: left;
+                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hdr th { width: 27%; font-weight: 700; font-size: 1.12em; }
+</style>
+<div class="hdr-logo">{{logo}}</div>
+<table class="hdr">
+  <tr><th>{{label_title}}</th><td>{{title}}</td></tr>
+  <tr><th>{{version ? label_version : label_date}}</th><td>{{version | date}}</td></tr>
+  {{#if attachment | author}}<tr><th>{{attachment ? label_attachment : label_author}}</th><td>{{attachment | author}}</td></tr>{{/if}}
+</table>

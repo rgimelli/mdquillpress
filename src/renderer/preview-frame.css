@@ -1,0 +1,17 @@
+/* Screen chrome of the live preview: the document is shown on a sheet as wide as the page. */
+html { background: #e7e8ec; }
+html.dark { background: #2a2b30; }
+body.qp-preview { margin: 0; padding: 24px 16px 40vh; }
+.qp-paper {
+  box-sizing: border-box; width: var(--qp-page-width, 210mm); max-width: 100%; margin: 0 auto;
+  padding: var(--qp-margin-top, 25mm) var(--qp-margin-right, 20mm) var(--qp-margin-bottom, 25mm) var(--qp-margin-left, 20mm);
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.08); min-height: 60vh;
+}
+@media (max-width: 700px) { .qp-paper { padding: 8mm 7mm; } }
+#cover-wrap { margin: 0 auto 24px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.08); background: #fff; }
+#cover { transform-origin: 0 0; }
+.qp-page-break { height: 0; border-top: 1px dashed #b9bcc6; margin: 2em -8mm; position: relative; }
+.qp-page-break::after { content: "⤓"; position: absolute; right: 0; top: -0.8em; font-size: 10px; color: #9a9ea8; background: #fff; padding: 0 4px; }
+.qp-preview .qp-titleblock { cursor: default; }
+.qp-flash { animation: qp-flash 1s ease-out; }
+@keyframes qp-flash { from { background: rgba(255, 214, 0, .35); } to { background: transparent; } }

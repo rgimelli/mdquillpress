@@ -1,0 +1,61 @@
+{
+  "name": "Modern",
+  "description": "Clean sans-serif layout with a running header and page numbers.",
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin": {
+      "top": "24mm",
+      "right": "20mm",
+      "bottom": "22mm",
+      "left": "20mm"
+    }
+  },
+  "style": "style.css",
+  "titleBlock": true,
+  "cover": {
+    "enabled": false,
+    "html": "cover.html"
+  },
+  "toc": {
+    "enabled": false,
+    "depth": 2,
+    "title": "",
+    "newPage": false
+  },
+  "headings": "auto",
+  "numberSections": false,
+  "watermark": "{{watermark}}",
+  "header": {
+    "enabled": true,
+    "left": "{{title}}",
+    "center": "",
+    "right": "{{version | date}}",
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "7.5pt",
+    "color": "#6b7280",
+    "line": true,
+    "style": ""
+  },
+  "footer": {
+    "enabled": true,
+    "left": "{{author}}",
+    "center": "",
+    "right": "{{page}} / {{pages}}",
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "7.5pt",
+    "color": "#6b7280",
+    "line": false,
+    "style": ""
+  },
+  "variables": {},
+  "assets": {},
+  "fileName": "{{filestem}}",
+  "i18n": {
+    "it": {
+      "description": "Impaginazione pulita senza grazie, con intestazione e numeri di pagina."
+    }
+  },
+  "numberSeparator": ".",
+  "numberSuffix": ""
+}

@@ -1,0 +1,100 @@
+/*
+ * Base document styles, loaded before the template's style.css in the preview and in the PDF.
+ * Templates override these; they only need to style what they want different.
+ *
+ * Structure:
+ *   body.qp-print.qp-body-page | body.qp-preview
+ *     .qp-watermark > span            (PDF only, repeated on every page)
+ *     main.qp-document
+ *       header.qp-titleblock > h1.qp-title, p.qp-subtitle, p.qp-author, p.qp-date
+ *       nav.qp-toc > h1.qp-toc-title, ul > li.qp-toc-lN > a > span.qp-secnum, span.qp-toc-text
+ *       ...content (h1-h6 may start with span.qp-secnum)
+ *   body.qp-print.qp-cover-page > .qp-cover   (cover.html of the template)
+ */
+:root {
+  --qp-font: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --qp-mono: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --qp-ink: #1d1d1f;
+  --qp-muted: #5b5f6b;
+  --qp-accent: #2563eb;
+  --qp-rule: #d4d7de;
+  --qp-code-bg: #f4f5f7;
+  --qp-note-bg: #f1f5ff;
+}
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: var(--qp-ink); font: 10.5pt/1.5 var(--qp-font); }
+.qp-document { overflow-wrap: break-word; }
+
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; break-after: avoid; margin: 1.4em 0 0.5em; }
+h1 { font-size: 1.75em; } h2 { font-size: 1.4em; } h3 { font-size: 1.18em; } h4 { font-size: 1.05em; }
+h5, h6 { font-size: 1em; }
+.qp-secnum { margin-right: 0.4em; }
+p { margin: 0 0 0.8em; orphans: 2; widows: 2; }
+a { color: var(--qp-accent); text-decoration: none; }
+img, svg { max-width: 100%; height: auto; }
+hr { border: 0; border-top: 1px solid var(--qp-rule); margin: 1.6em 0; }
+ul, ol { padding-left: 1.6em; margin: 0 0 0.8em; }
+li { margin: 0.2em 0; }
+li > p { margin-bottom: 0.3em; }
+dt { font-weight: 600; } dd { margin: 0 0 0.6em 1.6em; }
+
+blockquote { margin: 1em 0; padding: 0.4em 1em; border-left: 3px solid var(--qp-rule); color: var(--qp-muted); }
+blockquote > :last-child { margin-bottom: 0; }
+
+code, pre, kbd { font-family: var(--qp-mono); font-size: 0.88em; }
+:not(pre) > code { background: var(--qp-code-bg); padding: 0.1em 0.3em; border-radius: 3px; }
+pre.qp-code { background: var(--qp-code-bg); padding: 0.8em 1em; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.35; }
+pre.qp-code code.hljs { background: none; padding: 0; color: inherit; }
+
+table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.95em; }
+th, td { border: 1px solid var(--qp-rule); padding: 0.35em 0.6em; text-align: left; vertical-align: top; }
+th { background: var(--qp-code-bg); font-weight: 600; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+
+.task-list-item { list-style: none; }
+.task-list-item input { margin: 0 0.45em 0 -1.4em; vertical-align: middle; }
+.contains-task-list { padding-left: 1.6em; }
+
+.admonition { margin: 1em 0; padding: 0.6em 1em; border-left: 4px solid var(--qp-accent); background: var(--qp-note-bg); break-inside: avoid; border-radius: 2px; }
+.admonition > :last-child { margin-bottom: 0; }
+.admonition-title { font-weight: 700; margin-bottom: 0.3em; }
+.admonition.tip { --qp-accent: #16a34a; background: #effaf2; }
+.admonition.important { --qp-accent: #7c3aed; background: #f5f0ff; }
+.admonition.warning, .admonition.caution { --qp-accent: #d97706; background: #fff7e8; }
+.admonition.danger { --qp-accent: #dc2626; background: #fdeeee; }
+
+.footnotes { font-size: 0.88em; color: var(--qp-muted); }
+.footnotes-sep { margin-top: 2em; }
+
+.mermaid-diagram { text-align: center; margin: 1em 0; break-inside: avoid; }
+.mermaid-diagram svg { max-height: 160mm; }
+.mermaid-error { color: #b91c1c; font: 0.85em var(--qp-mono); border: 1px dashed #b91c1c; padding: 0.6em; white-space: pre-wrap; }
+eq { display: inline; } eqn { display: block; overflow-x: auto; }
+.katex-display { margin: 0.8em 0; }
+
+.qp-titleblock { margin: 0 0 2em; }
+.qp-titleblock .qp-title { font-size: 2.1em; margin: 0 0 0.3em; }
+.qp-titleblock p { margin: 0.15em 0; color: var(--qp-muted); }
+.qp-titleblock .qp-subtitle { font-size: 1.2em; }
+
+.qp-toc ul { list-style: none; padding: 0; margin: 0; }
+.qp-toc a { color: inherit; display: flex; gap: 0.4em; padding: 0.15em 0; }
+.qp-toc .qp-toc-l2 { padding-left: 1.6em; } .qp-toc .qp-toc-l3 { padding-left: 3.2em; }
+.qp-toc .qp-toc-l4 { padding-left: 4.8em; }
+.qp-toc .qp-secnum { min-width: 2.4em; margin: 0; }
+.qp-toc a::after { order: 1; }
+.qp-toc .qp-toc-page { order: 2; margin-left: auto; padding-left: 0.6em; font-variant-numeric: tabular-nums; }
+.qp-toc a:has(.qp-toc-page)::after { content: ""; flex: 1; align-self: flex-end; margin: 0 0 0.35em 0.6em; border-bottom: 0.6pt dotted currentColor; opacity: .45; }
+
+.qp-page-break { break-after: page; height: 0; }
+
+.qp-watermark { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+                pointer-events: none; z-index: 1000; }
+.qp-watermark span { font: 400 64pt/1 var(--qp-font); color: rgba(122, 130, 152, 0.22); transform: rotate(-35deg);
+                     white-space: nowrap; }
+
+@media print {
+  .qp-cover-page .qp-document { display: none; }
+}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: file:; font-src 'self' file:; frame-src file:; connect-src 'self'">
+  <title>mdQuillPress</title>
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="filebar">
+    <div class="fb-file">
+      <button id="fb-name" class="fb-name"></button>
+      <input id="fb-name-input" class="fb-name-input" spellcheck="false" hidden>
+      <span id="fb-dirty" class="dirty" hidden>•</span>
+      <span id="fb-readonly" class="readonly-badge" hidden></span>
+      <button id="fb-dir" class="fb-dir"></button>
+    </div>
+    <div class="fb-actions">
+      <button id="fb-rename" class="fb-btn"></button>
+      <button id="fb-move" class="fb-btn"></button>
+      <button id="fb-autosave" class="fb-btn fb-toggle"></button>
+    </div>
+  </div>
+  <header id="toolbar">
+    <div class="tb-group" id="tb-file"></div>
+    <div class="tb-group" id="tb-format"></div>
+    <div class="tb-spacer"></div>
+    <div class="tb-group" id="tb-view"></div>
+    <div class="tb-group" id="tb-pdf">
+      <label class="tpl-select"><span data-i18n="tb.previewTemplate"></span><select id="template-select"></select></label>
+      <label class="tpl-select"><span data-i18n="tb.exportTemplate"></span><select id="export-select"></select></label>
+    </div>
+  </header>
+  <div id="workspace" class="mode-split">
+    <aside id="outline"><div class="outline-list" id="outline-list"></div></aside>
+    <section id="editor-pane"></section>
+    <div id="splitter" role="separator" aria-orientation="vertical"></div>
+    <section id="preview-pane"><iframe id="preview" src="preview-frame.html" title="Preview"></iframe></section>
+  </div>
+  <footer id="statusbar">
+    <span id="st-file"></span>
+    <span id="st-msg"></span>
+    <span class="spacer"></span>
+    <span id="st-pos"></span>
+    <span id="st-words"></span>
+    <button id="st-template" class="link"></button>
+  </footer>
+
+  <dialog id="settings-dialog">
+    <form method="dialog" id="settings-form">
+      <h2 data-i18n="set.title"></h2>
+      <div class="grid">
+        <label data-i18n="set.language" for="s-language"></label><select id="s-language" name="language"></select>
+        <label data-i18n="set.theme" for="s-theme"></label>
+        <select id="s-theme" name="theme"><option value="system" data-i18n="set.auto"></option><option value="light" data-i18n="set.light"></option><option value="dark" data-i18n="set.dark"></option></select>
+        <label data-i18n="set.autosave" for="s-autosave"></label><input type="checkbox" id="s-autosave" name="autosave">
+        <label data-i18n="set.autosaveDelay" for="s-autosaveDelay"></label><input type="number" min="1" max="60" id="s-autosaveDelay" name="autosaveDelay">
+        <span></span><small data-i18n="set.autosaveHint"></small>
+        <label data-i18n="set.fontSize" for="s-fontSize"></label><input type="number" min="9" max="32" id="s-fontSize" name="fontSize">
+        <label data-i18n="set.lineNumbers" for="s-lineNumbers"></label><input type="checkbox" id="s-lineNumbers" name="lineNumbers">
+        <label data-i18n="set.wrap" for="s-wrap"></label><input type="checkbox" id="s-wrap" name="wrap">
+        <label data-i18n="set.syncScroll" for="s-syncScroll"></label><input type="checkbox" id="s-syncScroll" name="syncScroll">
+        <label data-i18n="set.defaultTemplate" for="s-defaultTemplate"></label><select id="s-defaultTemplate" name="defaultTemplate"></select>
+        <label data-i18n="set.exportTemplate" for="s-exportTemplate"></label><select id="s-exportTemplate" name="exportTemplate"></select>
+        <label data-i18n="set.afterExport" for="s-afterExport"></label>
+        <select id="s-afterExport" name="afterExport"><option value="preview" data-i18n="set.afterPreview"></option><option value="system" data-i18n="set.afterSystem"></option><option value="none" data-i18n="set.afterNone"></option></select>
+      </div>
+      <p><small data-i18n="set.restart"></small></p>
+      <div class="actions"><button value="close" class="primary" data-i18n="set.close"></button></div>
+    </form>
+  </dialog>
+  <dialog id="fm-dialog">
+    <form method="dialog" id="fm-form">
+      <h2 data-i18n="fm.title"></h2>
+      <p class="fm-hint"><small data-i18n="fm.hint"></small></p>
+      <div id="fm-fields" class="fm-fields"></div>
+      <p id="fm-error" class="fm-error"></p>
+      <div class="actions"><button value="cancel" data-i18n="dlg.cancel"></button><button value="apply" class="primary" data-i18n="fm.apply"></button></div>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>

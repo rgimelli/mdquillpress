@@ -1,0 +1,60 @@
+# Packaging: npm run dist (current OS), npm run dist:mac, npm run dist:win
+appId: io.github.rgimelli.mdquillpress
+productName: mdQuillPress
+copyright: Copyright © 2026 Riccardo Gimelli and contributors
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - "!dist/**/*.map"
+  - templates/**
+  - samples/**
+  - package.json
+  - LICENSE
+  - THIRD_PARTY_NOTICES.md
+extraFiles:
+  - from: LICENSE
+    to: LICENSE.mdquillpress.txt
+  - from: THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+# Double click on a .md file opens it in mdQuillPress (once the user picks it as default app)
+fileAssociations:
+  - ext: [md, markdown, mdown, mkd, mkdn]
+    name: Markdown Document
+    description: Markdown Document
+    mimeType: text/markdown
+    role: Editor
+    rank: Alternate
+mac:
+  category: public.app-category.productivity
+  icon: build/icon.png
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+  extendInfo:
+    LSMultipleInstancesProhibited: true
+dmg:
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+    - target: portable
+      arch: [x64]
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  license: LICENSE
+  artifactName: ${productName}-${version}-win-${arch}-setup.${ext}
+portable:
+  artifactName: ${productName}-${version}-win-portable.${ext}
+linux:
+  icon: build/icon.png
+  category: Office
+  target: [AppImage, deb]
