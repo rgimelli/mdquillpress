@@ -1,0 +1,77 @@
+# Builds mdQuillPress for macOS, Windows and Linux.
+# - Every push to main and every pull request: packages are kept as workflow artifacts
+#   (Actions tab › run › Artifacts).
+# - A tag "vX.Y.Z": the packages are also attached to a GitHub Release.
+# - "Run workflow" (manual) does the same as a push.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS,   os: macos-latest,   script: 'dist:mac' }
+          - { name: Windows, os: windows-latest, script: 'dist:win' }
+          - { name: Linux,   os: ubuntu-latest,  script: 'dist:linux' }
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # packages are not code-signed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.script }} -- --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mdQuillPress-${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/*.exe
+            release/*.AppImage
+            release/*.deb
+
+  release:
+    name: GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l packages
+          notes=$(awk -v v="${TAG#v}" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" packages/* --clobber
+          else
+            gh release create "$TAG" packages/* --title "mdQuillPress ${TAG#v}" \
+              --notes "${notes:-mdQuillPress ${TAG#v}}
+
+          Packages are not code-signed: on macOS right-click the app › Open the first time; on Windows choose \"More info › Run anyway\"."
+          fi

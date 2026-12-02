@@ -1,0 +1,26 @@
+/* Classic — mdQuillPress built-in template (GPL-3.0-or-later). */
+:root {
+  --qp-font: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --qp-accent: #7a1f1f;
+  --qp-ink: #1a1a1a;
+  --qp-muted: #555;
+  --qp-rule: #cfcac2;
+  --qp-code-bg: #f5f3ef;
+  --qp-note-bg: #f7f3ea;
+}
+.qp-document { font-size: 11pt; line-height: 1.5; text-align: justify; hyphens: auto; }
+.qp-document h1, .qp-document h2, .qp-document h3, .qp-document h4 { text-align: left; font-weight: 600; }
+.qp-document h1 { font-size: 16pt; font-variant: small-caps; letter-spacing: 0.03em; margin-top: 2em; }
+.qp-document h2 { font-size: 13pt; font-style: italic; font-weight: 600; }
+.qp-document h3 { font-size: 11.5pt; }
+.qp-titleblock { text-align: center; margin: 4mm 0 12mm; }
+.qp-titleblock .qp-title { font-size: 24pt; font-weight: 600; margin-bottom: 4mm; font-variant: normal; text-align: center; }
+.qp-titleblock .qp-subtitle { font-style: italic; font-size: 13pt; }
+.qp-titleblock::after { content: ""; display: block; width: 30mm; margin: 7mm auto 0; border-top: 0.8pt solid var(--qp-accent); }
+blockquote { border-left: 0; padding: 0 8mm; font-style: italic; color: #333; }
+a { color: var(--qp-accent); }
+table { font-size: 10pt; }
+th, td { border-width: 0 0 0.6pt; }
+th { background: none; border-bottom: 1.2pt solid #333; }
+.qp-toc .qp-toc-title { text-align: center; font-variant: small-caps; }
+.qp-toc a::after { content: ""; flex: 1; border-bottom: 0.6pt dotted #999; margin: 0 0 0.35em 0.4em; }

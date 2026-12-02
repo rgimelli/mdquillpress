@@ -1,0 +1,61 @@
+{
+  "name": "Classic",
+  "description": "Serif book-like layout, centered title, page number at the bottom.",
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin": {
+      "top": "26mm",
+      "right": "24mm",
+      "bottom": "26mm",
+      "left": "24mm"
+    }
+  },
+  "style": "style.css",
+  "titleBlock": true,
+  "cover": {
+    "enabled": false,
+    "html": "cover.html"
+  },
+  "toc": {
+    "enabled": false,
+    "depth": 2,
+    "title": "",
+    "newPage": true
+  },
+  "headings": "auto",
+  "numberSections": "auto",
+  "watermark": "{{watermark}}",
+  "header": {
+    "enabled": true,
+    "left": "",
+    "center": "<i>{{title}}</i>",
+    "right": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "8.5pt",
+    "color": "#6b6b6b",
+    "line": false,
+    "style": ""
+  },
+  "footer": {
+    "enabled": true,
+    "left": "",
+    "center": "— {{page}} —",
+    "right": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "9pt",
+    "color": "#444444",
+    "line": false,
+    "style": ""
+  },
+  "variables": {},
+  "assets": {},
+  "fileName": "{{filestem}}",
+  "i18n": {
+    "it": {
+      "description": "Impaginazione con grazie in stile libro, titolo centrato, numero di pagina in basso."
+    }
+  },
+  "numberSeparator": ".",
+  "numberSuffix": ""
+}

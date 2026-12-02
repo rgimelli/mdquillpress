@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#16325c"/><stop offset="1" stop-color="#0b6e6e"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef2f7"/>
+    </linearGradient>
+    <linearGradient id="quill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f08a24"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#04121f" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#bg)"/>
+  <!-- sheet -->
+  <g filter="url(#sh)">
+    <path d="M262 214h360l140 140v456a30 30 0 0 1-30 30H262a30 30 0 0 1-30-30V244a30 30 0 0 1 30-30z" fill="url(#paper)"/>
+    <path d="M622 214v110a30 30 0 0 0 30 30h110z" fill="#cdd8e6"/>
+  </g>
+  <!-- markdown mark -->
+  <path d="M318 600V430l75 92 75-92v170" fill="none" stroke="#16325c" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M572 430v164m-58-58 58 58 58-58" fill="none" stroke="#0b6e6e" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- text lines -->
+  <rect x="318" y="672" width="290" height="22" rx="11" fill="#c9d3e0"/>
+  <rect x="318" y="730" width="230" height="22" rx="11" fill="#c9d3e0"/>
+  <!-- quill -->
+  <g filter="url(#sh)">
+    <path d="M652 668C612 520 700 300 862 168C894 330 820 540 684 680Z" fill="url(#quill)"/>
+    <path d="M690 560l-46 -36M716 500l-50 -40M744 436l-52 -40M772 372l-50 -38M800 306l-44 -32" stroke="#e07a1c" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+    <path d="M668 676C720 520 790 350 862 168" fill="none" stroke="#9a4a0b" stroke-width="9" stroke-linecap="round"/>
+    <path d="M650 664l36 18-50 44z" fill="#1f2937"/>
+  </g>
+</svg>
