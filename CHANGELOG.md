@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 — 2026-12-03
+
+- Linux: the .deb package now builds (package maintainer set); first public release with
+  downloadable builds for macOS, Windows and Linux.
+
 ## 1.2.0 — 2026-12-02
 
 - File bar above the toolbar: rename, move, autosave toggle.
