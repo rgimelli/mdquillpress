@@ -73,7 +73,7 @@ test('editFrontMatter changes the front matter and leaves the body alone', () =>
 const NOW = () => new Date(2026, 11, 5);
 
 function tmpProject() {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'qp-versions-')));
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'qp-versions-')));
   createProject(root, { name: 'Qualità' });
   const file = path.join(root, 'PRC-001 Acquisti.md');
   fs.writeFileSync(file, '# Acquisti\n\nTesto.\n');
@@ -142,7 +142,7 @@ test('review, approval with approver and version, edit brings it back to draft',
 });
 
 test('owner and approver: the chain project, folder, document; set on the document only when changed', async () => {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'qp-versions-')));
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'qp-versions-')));
   createProject(root, { name: 'Qualità' });
   saveProject(root, { defaults: { doc: { owner: 'Qualità', approver: 'Direzione' } } });
   fs.mkdirSync(path.join(root, 'Acquisti'));

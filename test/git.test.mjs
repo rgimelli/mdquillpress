@@ -16,7 +16,7 @@ try { execFileSync('git', ['--version']); } catch { hasGit = false; }
 
 /** A repository with two commits of doc.md and an untracked folder outside it. */
 function makeRepo() {
-  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'qp-git-test-')));
+  const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'qp-git-test-')));
   const root = path.join(base, 'repo');
   fs.mkdirSync(path.join(root, 'sub'), { recursive: true });
   git(root, 'init', '-q');

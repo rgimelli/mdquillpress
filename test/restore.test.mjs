@@ -16,7 +16,7 @@ import { historyAt, restoreSubject } from '../src/shared/versions.js';
 const NOW = () => new Date(2026, 11, 6, 10, 0);
 
 function setup() {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'qp-restore-')));
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'qp-restore-')));
   createProject(root, { name: 'Qualità' });
   const file = path.join(root, 'MQ-01 Manuale.md');
   fs.writeFileSync(file, 'uno\n');
