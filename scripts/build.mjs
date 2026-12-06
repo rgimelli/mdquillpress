@@ -21,10 +21,12 @@ const builds = [
     entryPoints: { 'main/main': 'src/main/main.js' } },
   { ...common, platform: 'node', format: 'cjs', target: 'node22', external: ['electron'],
     entryPoints: { 'preload/preload': 'src/preload/preload.js', 'preload/export-preload': 'src/preload/export-preload.js',
-                   'preload/templates-preload': 'src/preload/templates-preload.js' } },
+                   'preload/templates-preload': 'src/preload/templates-preload.js',
+                   'preload/project-preload': 'src/preload/project-preload.js' } },
   { ...common, platform: 'browser', format: 'iife', target: 'chrome130',
     entryPoints: { 'renderer/app': 'src/renderer/app.js', 'renderer/preview-frame': 'src/renderer/preview-frame.js',
-                   'renderer/export': 'src/renderer/export.js', 'renderer/templates': 'src/renderer/templates.js' } },
+                   'renderer/export': 'src/renderer/export.js', 'renderer/templates': 'src/renderer/templates.js',
+                   'renderer/project': 'src/renderer/project.js', 'renderer/splash': 'src/renderer/splash.js' } },
 ];
 
 const packages = new Set();

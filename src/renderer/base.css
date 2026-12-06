@@ -8,6 +8,8 @@
  *     main.qp-document
  *       header.qp-titleblock > h1.qp-title, p.qp-subtitle, p.qp-author, p.qp-date
  *       nav.qp-toc > h1.qp-toc-title, ul > li.qp-toc-lN > a > span.qp-secnum, span.qp-toc-text
+ *       section.qp-revisions > div.qp-revisions-title, table.qp-revisions-info (th + td.qp-rev-KEY),
+ *         table.qp-revisions-history (th/td.qp-rev-version, -date, -status, -owner, -approver, -note)
  *       ...content (h1-h6 may start with span.qp-secnum)
  *   body.qp-print.qp-cover-page > .qp-cover   (cover.html of the template)
  */
@@ -89,6 +91,13 @@ eq { display: inline; } eqn { display: block; overflow-x: auto; }
 .qp-toc a:has(.qp-toc-page)::after { content: ""; flex: 1; align-self: flex-end; margin: 0 0 0.35em 0.6em; border-bottom: 0.6pt dotted currentColor; opacity: .45; }
 
 .qp-page-break { break-after: page; height: 0; }
+
+/* revision history page ("cartiglio") */
+.qp-revisions-title { font-size: 1.5em; font-weight: 700; margin: 0 0 0.8em; }
+.qp-revisions table { margin: 0 0 1.6em; }
+.qp-revisions-info th { width: 30%; }
+.qp-revisions-history .qp-rev-version, .qp-revisions-history .qp-rev-date { white-space: nowrap; }
+.qp-revisions-history .qp-rev-note { width: 34%; }
 
 .qp-watermark { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
                 pointer-events: none; z-index: 1000; }

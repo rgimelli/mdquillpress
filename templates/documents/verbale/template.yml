@@ -1,0 +1,16 @@
+name: Meeting minutes
+description: Date, attendees, agenda, decisions and action items
+title: "{{isodate}} {{input}}"
+inputLabel: Meeting
+fields:
+  - key: attendees
+    label: Attendees
+meta:
+  author: "{{author}}"
+i18n:
+  it:
+    name: Verbale di riunione
+    description: Data, partecipanti, ordine del giorno, decisioni e azioni
+    inputLabel: Riunione
+    fields:
+      attendees: Partecipanti

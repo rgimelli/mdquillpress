@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" width="720" height="440">
+  <!-- mdQuillPress splash illustration: original artwork for this project (GPL-3.0-or-later, like the app). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14213d"/>
+      <stop offset="0.55" stop-color="#1d3a5f"/>
+      <stop offset="1" stop-color="#1f6f78"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.68" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#9cc9ff" stroke-opacity="0.09" stroke-width="1"/>
+    </pattern>
+    <pattern id="grid5" width="120" height="120" patternUnits="userSpaceOnUse">
+      <path d="M120 0H0V120" fill="none" stroke="#9cc9ff" stroke-opacity="0.16" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef2f7"/>
+    </linearGradient>
+    <linearGradient id="square" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb547" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#f07b3f" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="barrel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4a6b"/>
+      <stop offset="0.45" stop-color="#1b2338"/>
+      <stop offset="1" stop-color="#0e1424"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe6a3"/>
+      <stop offset="0.5" stop-color="#d9a441"/>
+      <stop offset="1" stop-color="#a8761f"/>
+    </linearGradient>
+    <linearGradient id="nib" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f4f6fa"/>
+      <stop offset="0.5" stop-color="#c3cad6"/>
+      <stop offset="1" stop-color="#8d97a8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <rect width="720" height="440" fill="url(#bg)"/>
+  <rect width="720" height="440" fill="url(#grid)"/>
+  <rect width="720" height="440" fill="url(#grid5)"/>
+  <rect width="720" height="440" fill="url(#glow)"/>
+
+  <!-- construction lines, like a drafting table -->
+  <g stroke="#9cc9ff" stroke-opacity="0.35" stroke-width="1" fill="none" stroke-dasharray="4 6">
+    <circle cx="500" cy="210" r="168"/>
+    <path d="M300 372L700 60"/>
+  </g>
+  <g fill="#9cc9ff" fill-opacity="0.55">
+    <circle cx="500" cy="210" r="3"/>
+  </g>
+
+  <!-- second sheet behind -->
+  <g transform="translate(470 196) rotate(9)" filter="url(#soft)">
+    <rect x="-112" y="-150" width="224" height="300" rx="6" fill="#dfe6ef"/>
+    <g stroke="#b8c3d3" stroke-width="5" stroke-linecap="round">
+      <path d="M-80 -96H60M-80 -72H76M-80 -48H40"/>
+    </g>
+  </g>
+
+  <!-- the document -->
+  <g transform="translate(450 214) rotate(-6)" filter="url(#shadow)">
+    <path d="M-118 -158H78L118 -118V158H-118Z" fill="url(#paper)"/>
+    <path d="M78 -158V-118H118Z" fill="#cfd8e4"/>
+    <!-- heading -->
+    <text x="-92" y="-108" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#1b2a4a">#</text>
+    <rect x="-66" y="-128" width="118" height="16" rx="4" fill="#1d3a5f"/>
+    <rect x="-92" y="-96" width="150" height="7" rx="3.5" fill="#f0a23b"/>
+    <!-- text -->
+    <g fill="#9aa8bc">
+      <rect x="-92" y="-72" width="184" height="6" rx="3"/>
+      <rect x="-92" y="-58" width="170" height="6" rx="3"/>
+      <rect x="-92" y="-44" width="180" height="6" rx="3"/>
+      <rect x="-92" y="-30" width="120" height="6" rx="3"/>
+    </g>
+    <!-- a small table -->
+    <g transform="translate(-92 -10)">
+      <rect width="184" height="54" rx="4" fill="#eef4fb" stroke="#c4d3e6"/>
+      <path d="M0 18H184M0 36H184M62 0V54M124 0V54" stroke="#c4d3e6"/>
+      <rect x="0" y="0" width="184" height="18" rx="4" fill="#2a8a95" fill-opacity="0.85"/>
+    </g>
+    <!-- list -->
+    <g fill="#9aa8bc">
+      <circle cx="-86" cy="62" r="3.5" fill="#2a8a95"/><rect x="-76" y="59" width="140" height="6" rx="3"/>
+      <circle cx="-86" cy="78" r="3.5" fill="#2a8a95"/><rect x="-76" y="75" width="118" height="6" rx="3"/>
+      <circle cx="-86" cy="94" r="3.5" fill="#2a8a95"/><rect x="-76" y="91" width="150" height="6" rx="3"/>
+    </g>
+    <!-- footer and page number -->
+    <path d="M-92 128H92" stroke="#d5deea" stroke-width="1.5"/>
+    <rect x="-92" y="136" width="70" height="5" rx="2.5" fill="#c1ccda"/>
+    <text x="92" y="142" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#8794a8">1 / 12</text>
+  </g>
+
+  <!-- ink stroke left by the pen -->
+  <path d="M420 318c14-12 26-2 36 2s20 0 26-8 6-10 18-10" fill="none" stroke="#1b2a4a" stroke-width="3" stroke-linecap="round"/>
+  <!-- set square (45°) -->
+  <g transform="translate(286 352) rotate(-10)" filter="url(#soft)">
+    <path d="M0 0L196 0L0 -196Z" fill="url(#square)"/>
+    <path d="M34 -24L118 -24L34 -108Z" fill="#1d3a5f" fill-opacity="0.55"/>
+    <path d="M0 0L196 0L0 -196Z" fill="none" stroke="#fff3dc" stroke-opacity="0.6" stroke-width="1.5"/>
+    <g stroke="#5a2e0e" stroke-opacity="0.55" stroke-width="1.4">
+      <path d="M12 0V-7M24 0V-7M36 0V-12M48 0V-7M60 0V-7M72 0V-12M84 0V-7M96 0V-7M108 0V-12M120 0V-7M132 0V-7M144 0V-12M156 0V-7M168 0V-7"/>
+      <path d="M0 -12H7M0 -24H7M0 -36H12M0 -48H7M0 -60H7M0 -72H12M0 -84H7M0 -96H7M0 -108H12M0 -120H7M0 -132H7M0 -144H12M0 -156H7"/>
+    </g>
+  </g>
+
+  <!-- fountain pen -->
+  <g transform="translate(584 196) rotate(38)" filter="url(#shadow)">
+    <!-- cap end -->
+    <rect x="-16" y="-178" width="32" height="70" rx="12" fill="url(#barrel)"/>
+    <rect x="-16" y="-112" width="32" height="10" fill="url(#gold)"/>
+    <path d="M10 -170V-118" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+    <!-- barrel -->
+    <path d="M-16 -102H16L13 40H-13Z" fill="url(#barrel)"/>
+    <path d="M-9 -96L-7 34" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3" stroke-linecap="round"/>
+    <rect x="-14" y="36" width="28" height="9" fill="url(#gold)"/>
+    <!-- grip -->
+    <path d="M-13 45H13L9 78H-9Z" fill="#141b2c"/>
+    <!-- nib -->
+    <path d="M-10 76H10L1 134H-1Z" fill="url(#nib)"/>
+    <path d="M-10 76H10L5 100H-5Z" fill="url(#gold)" fill-opacity="0.85"/>
+    <circle cx="0" cy="100" r="2.6" fill="#1b2338"/>
+    <path d="M0 102V132" stroke="#1b2338" stroke-width="1.2"/>
+  </g>
+</svg>

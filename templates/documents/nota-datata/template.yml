@@ -1,0 +1,9 @@
+name: Dated note
+description: A note whose title starts with today's date, e.g. "2026-12-06 Call with the supplier"
+title: "{{isodate}} {{input}}"
+inputLabel: Title
+i18n:
+  it:
+    name: Nota datata
+    description: Una nota il cui titolo inizia con la data di oggi, es. «2026-12-06 Telefonata con il fornitore»
+    inputLabel: Titolo

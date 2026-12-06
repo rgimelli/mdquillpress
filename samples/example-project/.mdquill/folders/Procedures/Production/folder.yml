@@ -1,0 +1,4 @@
+defaults:
+  department: Production
+  doc:
+    owner: Production Manager

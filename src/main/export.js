@@ -6,8 +6,10 @@ import { BrowserWindow, ipcMain, app } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PDFDocument, PDFName, PDFArray, PDFDict, PDFRef } from 'pdf-lib';
-import { parseFrontMatter, metaText } from '../shared/frontmatter.js';
+import { metaText } from '../shared/frontmatter.js';
+import { resolveMeta, templateIdOf } from '../shared/metadata.js';
 import { loadTemplate } from './templates.js';
+import { findProjectRoot } from './project.js';
 
 const jobs = new Map();
 
@@ -122,14 +124,18 @@ async function headingPages(pdfBytes, entries) {
 }
 
 /**
- * @param {{markdown: string, filePath?: string, templateId?: string, outPath: string, lang: string, forceTemplate?: boolean}} opts
- *   The front matter key `template:` wins over templateId unless forceTemplate is set.
+ * @param {{markdown: string, filePath?: string, templateId?: string, outPath: string, lang: string,
+ *   forceTemplate?: boolean, layers?: object[], working?: boolean}} opts
+ *   The metadata key `template:` wins over templateId unless forceTemplate is set; layers: metadata
+ *   from outside the file (see shared/metadata.js); working: changed since its last version;
+ *   projectRoot: whose project templates count (default: the project of filePath).
  * @returns {Promise<string>} the PDF path
  */
-export async function exportPdf({ markdown, filePath, templateId, outPath, lang, forceTemplate = false }) {
-  const { meta } = parseFrontMatter(markdown);
-  const template = loadTemplate((!forceTemplate && metaText(meta.template)) || templateId);
-  const base = { markdown, filePath: filePath || '', template, lang };
+export async function exportPdf({ markdown, filePath, templateId, outPath, lang, forceTemplate = false, layers = [], working = false,
+  projectRoot = filePath ? findProjectRoot(filePath) : null }) {
+  const { meta } = resolveMeta(markdown, layers);
+  const template = loadTemplate(forceTemplate ? templateId : templateIdOf(meta, templateId), projectRoot);
+  const base = { markdown, filePath: filePath || '', template, lang, layers, working };
 
   let { info, pdf: bodyPdf } = await printBody({ ...base, mode: 'body' });
   // contents with page numbers: find each entry's page in the PDF bookmarks, then lay out again

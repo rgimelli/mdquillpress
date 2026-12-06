@@ -1,0 +1,284 @@
+{
+ "preview": {
+  "html": "<main class=\"qp-document\"><header class=\"qp-titleblock\" data-line=\"0\"><h1 class=\"qp-title\">Nested values</h1><p class=\"qp-date\">2.1</p></header>\n<p data-line=\"15\">Text without a top heading.</p>\n</main>",
+  "coverHtml": "",
+  "watermark": "DRAFT",
+  "layout": {
+   "name": "Classic",
+   "description": "Serif book-like layout, centered title, page number at the bottom.",
+   "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": "26mm",
+     "right": "24mm",
+     "bottom": "26mm",
+     "left": "24mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": true,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": false,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": false,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": false,
+    "depth": 2,
+    "title": "",
+    "newPage": true,
+    "pageNumbers": true
+   },
+   "headings": "auto",
+   "numberSections": "auto",
+   "numberDepth": 3,
+   "numberSeparator": ".",
+   "numberSuffix": "",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}",
+   "header": {
+    "enabled": true,
+    "left": "",
+    "center": "<i>{{title}}</i>",
+    "right": "",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "8.5pt",
+    "color": "#6b6b6b",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": true,
+    "left": "",
+    "center": "— {{page}} —",
+    "right": "",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "9pt",
+    "color": "#444444",
+    "line": false,
+    "style": ""
+   },
+   "variables": {},
+   "assets": {},
+   "i18n": {
+    "it": {
+     "description": "Impaginazione con grazie in stile libro, titolo centrato, numero di pagina in basso."
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 297,
+   "margin": {
+    "top": 26,
+    "right": 24,
+    "bottom": 26,
+    "left": 24
+   }
+  }
+ },
+ "body": {
+  "html": "<div class=\"qp-watermark\" aria-hidden=\"true\"><span>DRAFT</span></div><main class=\"qp-document\"><header class=\"qp-titleblock\" data-line=\"0\"><h1 class=\"qp-title\">Nested values</h1><p class=\"qp-date\">2.1</p></header>\n<p data-line=\"15\">Text without a top heading.</p>\n</main>",
+  "coverHtml": "",
+  "watermark": "DRAFT",
+  "layout": {
+   "name": "Classic",
+   "description": "Serif book-like layout, centered title, page number at the bottom.",
+   "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": "26mm",
+     "right": "24mm",
+     "bottom": "26mm",
+     "left": "24mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": true,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": false,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": false,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": false,
+    "depth": 2,
+    "title": "",
+    "newPage": true,
+    "pageNumbers": true
+   },
+   "headings": "auto",
+   "numberSections": "auto",
+   "numberDepth": 3,
+   "numberSeparator": ".",
+   "numberSuffix": "",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}",
+   "header": {
+    "enabled": true,
+    "left": "",
+    "center": "<i>{{title}}</i>",
+    "right": "",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "8.5pt",
+    "color": "#6b6b6b",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": true,
+    "left": "",
+    "center": "— {{page}} —",
+    "right": "",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "9pt",
+    "color": "#444444",
+    "line": false,
+    "style": ""
+   },
+   "variables": {},
+   "assets": {},
+   "i18n": {
+    "it": {
+     "description": "Impaginazione con grazie in stile libro, titolo centrato, numero di pagina in basso."
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 297,
+   "margin": {
+    "top": 26,
+    "right": 24,
+    "bottom": 26,
+    "left": 24
+   }
+  }
+ },
+ "header": "<style>\n  .qp-header { box-sizing: border-box; width: 100%; height: 26mm; margin: 0; padding: 0 24mm 8mm 24mm;\n          display: flex; flex-direction: column; justify-content: flex-end;\n          font-family: \"Source Serif 4\", Georgia, serif, \"Helvetica Neue\", Helvetica, Arial; font-size: 8.5pt;\n          color: #6b6b6b; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  .qp-header * { box-sizing: border-box; }\n  .qp-header-row { display: flex; align-items: flex-end; gap: 4mm; padding-bottom: 0;  }\n  .qp-header-l, .qp-header-c, .qp-header-r { flex: 1 1 0; min-width: 0; }\n  .qp-header-c { text-align: center; } .qp-header-r { text-align: right; }\n  .qp-header img { max-height: 14mm; vertical-align: bottom; }\n</style><div class=\"qp-header\" style=\"\"><div class=\"qp-header-row\"><div class=\"qp-header-l\"></div><div class=\"qp-header-c\"><i>Nested values</i></div><div class=\"qp-header-r\"></div></div></div>",
+ "footer": "<style>\n  .qp-footer { box-sizing: border-box; width: 100%; height: 26mm; margin: 0; padding: 8mm 24mm 0 24mm;\n          display: flex; flex-direction: column; justify-content: flex-start;\n          font-family: \"Source Serif 4\", Georgia, serif, \"Helvetica Neue\", Helvetica, Arial; font-size: 9pt;\n          color: #444444; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  .qp-footer * { box-sizing: border-box; }\n  .qp-footer-row { display: flex; align-items: flex-start; gap: 4mm; padding-top: 0;  }\n  .qp-footer-l, .qp-footer-c, .qp-footer-r { flex: 1 1 0; min-width: 0; }\n  .qp-footer-c { text-align: center; } .qp-footer-r { text-align: right; }\n  .qp-footer img { max-height: 14mm; vertical-align: bottom; }\n</style><div class=\"qp-footer\" style=\"\"><div class=\"qp-footer-row\"><div class=\"qp-footer-l\"></div><div class=\"qp-footer-c\">— <span class=\"pageNumber\"></span> —</div><div class=\"qp-footer-r\"></div></div></div>",
+ "toc": [],
+ "title": "Nested values",
+ "error": null,
+ "cover": {
+  "html": "<div class=\"qp-cover\"></div>",
+  "coverHtml": null,
+  "watermark": null,
+  "layout": {
+   "name": "Classic",
+   "description": "Serif book-like layout, centered title, page number at the bottom.",
+   "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": "26mm",
+     "right": "24mm",
+     "bottom": "26mm",
+     "left": "24mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": true,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": false,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": false,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": false,
+    "depth": 2,
+    "title": "",
+    "newPage": true,
+    "pageNumbers": true
+   },
+   "headings": "auto",
+   "numberSections": "auto",
+   "numberDepth": 3,
+   "numberSeparator": ".",
+   "numberSuffix": "",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}",
+   "header": {
+    "enabled": true,
+    "left": "",
+    "center": "<i>{{title}}</i>",
+    "right": "",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "8.5pt",
+    "color": "#6b6b6b",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": true,
+    "left": "",
+    "center": "— {{page}} —",
+    "right": "",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "9pt",
+    "color": "#444444",
+    "line": false,
+    "style": ""
+   },
+   "variables": {},
+   "assets": {},
+   "i18n": {
+    "it": {
+     "description": "Impaginazione con grazie in stile libro, titolo centrato, numero di pagina in basso."
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 297,
+   "margin": {
+    "top": 26,
+    "right": 24,
+    "bottom": 26,
+    "left": 24
+   }
+  }
+ },
+ "fileName": "nested"
+}

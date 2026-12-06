@@ -1,0 +1,20 @@
+name: Quality system (example)
+description: 'mdQuillPress example project: procedures, work instructions and forms with metadata inherited from the project and its folders.'
+version-scheme: major.minor
+defaults:
+  doc:
+    approver: Management
+    owner: Quality Manager
+  author: Quality Office
+  lang: en
+  template: corporate
+  toc: true
+  pdf-name: '{{doc.code}} - {{title}}'
+fields:
+  - key: department
+    label: Department
+    type: select
+    options:
+      - Purchasing
+      - Production
+      - Quality

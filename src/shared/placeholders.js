@@ -8,7 +8,9 @@
 //
 // Lookup order for a name: front matter, template variables, built-ins.
 // Built-ins: page, pages (header/footer only), today, isodate (YYYY-MM-DD), year, filename,
-// filestem (file name without extension), logo (<img>), asset.NAME (data URI).
+// filestem (file name without extension), logo (<img>), asset.NAME (data URI),
+// revisions.table (history table, revision history page only), working ("working" when the text
+// changed since its last version, else empty: {{working ? "WORKING COPY"}}).
 // `meta.NAME` and `var.NAME` force the front matter or the template variable.
 import { metaText } from './frontmatter.js';
 
@@ -65,6 +67,7 @@ function evaluate(expr, ctx) {
 
 function lookup(name, ctx) {
   const { meta = {}, vars = {}, builtins = {} } = ctx;
+  const esc = ctx.raw ? String : escapeHtml;
   let scope = null;
   let key = name;
   const dot = name.indexOf('.');
@@ -75,16 +78,16 @@ function lookup(name, ctx) {
   if (scope !== 'var') {
     const raw = getPath(meta, key);
     const v = metaText(raw);
-    if (v) return { value: escapeHtml(v), set: true };
+    if (v) return { value: esc(v), set: true };
     if (raw === '') return { value: '', set: true };
   }
   if (scope !== 'meta') {
     const v = metaText(getPath(vars, key));
-    if (v) return { value: escapeHtml(v), set: true };
+    if (v) return { value: esc(v), set: true };
   }
   if (!scope && Object.prototype.hasOwnProperty.call(builtins, key)) {
     const b = builtins[key];
-    const value = typeof b === 'object' && b ? b.html : escapeHtml(b);
+    const value = typeof b === 'object' && b ? b.html : esc(b);
     return { value, set: !!value };
   }
   return { value: '', set: false };
@@ -103,6 +106,15 @@ export function expand(template, ctx) {
   s = s.replace(/\{\{#if\s+([^}]*)\}\}([\s\S]*?)(?:\{\{else\}\}([\s\S]*?))?\{\{\/if\}\}/g,
     (_, expr, yes, no = '') => (evaluate(expr, ctx) ? yes : no));
   return s.replace(/\{\{\s*([^#/][^}]*?)\s*\}\}/g, (_, expr) => evaluate(expr, ctx));
+}
+
+/**
+ * Expansion into plain text, values as they are (no HTML escaping), for documents created from a
+ * template: `\{{` stays as a literal `{{`.
+ */
+export function expandRaw(template, ctx) {
+  const KEEP = '\u0000LBRACE\u0000';
+  return expand(String(template ?? '').split('\\{{').join(KEEP), { ...ctx, raw: true }).split(KEEP).join('{{');
 }
 
 /** Text value of an expansion, for places that take plain text (watermark, PDF metadata). */
@@ -125,6 +137,7 @@ export const PLACEHOLDER_HELP = [
   ['{{filestem}}', 'filestem'],
   ['{{filename}}', 'filename'],
   ['{{logo}}', 'logo'],
+  ['{{revisions.table}}', 'revtable'],
   ['{{version | date}}', 'alternatives'],
   ['{{version ? "Version" : "Date"}}', 'condition'],
   ['{{#if author}}…{{/if}}', 'ifblock'],

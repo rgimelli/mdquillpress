@@ -1,17 +1,32 @@
 // Document window: editor, live preview, outline, toolbar, status bar, autosave.
 import DOMPurify from 'dompurify';
+import { createPathChip, tildePath } from './path-chip.js';
 import * as ed from './editor.js';
 import { composeDocument, dirUrl } from '../shared/layout.js';
-import { parseFrontMatter, metaText } from '../shared/frontmatter.js';
-import { makeT, LANGUAGES } from '../shared/i18n.js';
+import { parseFrontMatter, splitFrontMatter, setFrontMatterKey } from '../shared/frontmatter.js';
+import { resolveMeta, templateIdOf, DOC_KEYS } from '../shared/metadata.js';
+import { makeT } from '../shared/i18n.js';
 import { sanitizeConfig } from './dom-utils.js';
 import * as fmd from './frontmatter-dialog.js';
+import { buildMetaForm } from './meta-form.js';
+import { openSettingsDialog } from './settings-dialog.js';
+import { createMoreMenu } from './more-menu.js';
+import { boolSwitch } from './tristate.js';
+import { undo, redo } from '@codemirror/commands';
+import { createVersionsUi, renderDiff } from './versions-ui.js';
+import { confirmRestore } from './restore-dialog.js';
+import { openTemplatePicker, printThumb } from './template-picker.js';
+import { openNewFromTemplate } from './new-from-template.js';
+import { openSaveAsTemplate } from './save-as-template.js';
 
 const $ = (s) => document.querySelector(s);
 const qp = window.qp;
 
 const ICONS = {
+  project: '<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M8 13h8M8 16h5"/>',
   new: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14h6"/>',
+  fromTemplate: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 7.5h16M8 11h8M8 14h8M8 17h5"/>',
+  saveTemplate: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 7.5h16M12 11v6M9 14h6"/>',
   open: '<path d="M3 7V5h6l2 2h10v12H3z"/><path d="M3 10h18"/>',
   save: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/>',
   h: '<path d="M5 5v14M14 5v14M5 12h9"/><path d="M18 19v-6l-2 1"/>',
@@ -31,10 +46,19 @@ const ICONS = {
   eye: '<path d="M6 3h8l4 4v6"/><path d="M6 3v18h6"/><circle cx="17" cy="17" r="3"/><path d="M19.2 19.2L21 21"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
   layout: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 7h16M4 17h16M8 11h8M8 14h5"/>',
-  frontmatter: '<path d="M8 4H6v16h2M16 4h2v16h-2"/><path d="M9.5 9h5M9.5 12h5M9.5 15h3"/>',
+  frontmatter: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><circle cx="7.5" cy="13.2" r="1"/><circle cx="7.5" cy="16.4" r="1"/><path d="M10.5 13.2h6.5M10.5 16.4h4.5"/>',
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   autosave: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M12 13.5a2.5 2.5 0 1 0 2.4 3.2M14.6 13.2v1.9h-1.9"/>',
   rename: '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/>',
   move: '<path d="M3 7V5h6l2 2h10v12H3z"/><path d="M10 13h7M14 10l3 3-3 3"/>',
+  commit: '<circle cx="12" cy="12" r="3.2"/><path d="M3 12h5.8M15.2 12H21"/>',
+  diff: '<circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M6 8.2V17a1 1 0 0 0 1 1h5M18 15.8V7a1 1 0 0 0-1-1h-5"/><path d="M10 16l2 2-2 2M14 4l-2 2 2 2"/>',
+  history: '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5M12 7.5V12l3 2"/>',
+  send: '<path d="M4 12l16-8-5.5 16-2.8-6.2z"/><path d="M11.7 13.8L20 4"/>',
+  chev: '<path d="M7 10l5 5 5-5"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`;
 
@@ -43,11 +67,17 @@ let settings;
 let editor;
 let view;
 let state = { filePath: null, savedDoc: '', readOnly: false, title: null };
+// metadata from outside the file (project, folder and document records, see shared/metadata.js)
+let metaLayers = [];
+let pathChip = null;      // the path beside the name (path-chip.js)
+let project = null;          // {root, name} when the file belongs to a project
 let templates = [];
-// Templates chosen in the toolbar for the live preview and for the PDF; the front matter `template:`
-// sets both.
-let previewTemplate = null;
-let exportTemplate = null;
+// Two print templates, one for the live preview and one for the PDF: the one the metadata name
+// (`template:`) for both, else each one's default of the settings. Another one chosen in the
+// picker overrides it for this window only, for that side.
+const TPL_KINDS = ['preview', 'export'];
+const defaults = { preview: null, export: null };
+const tplOverride = { preview: null, export: null };
 const tplCache = new Map();
 let tplVersion = 0;
 let frameReady = false;
@@ -56,6 +86,8 @@ let renderTimer = null;
 let autosaveTimer = null;
 let activePane = 'editor';
 let lastHeadings = [];
+let versions = null;          // Version and Status groups of the toolbar (versions-ui.js)
+let viewInfo = null;          // the version this window shows read only (page History and sharing), or null
 
 // ------------------------------------------------------------------ boot
 async function boot() {
@@ -66,22 +98,38 @@ async function boot() {
   document.body.classList.toggle('mac', init.platform === 'darwin');
   document.documentElement.lang = init.lang;
   state = { filePath: init.filePath, savedDoc: init.saved ?? init.content, readOnly: init.readOnly, title: init.title };
-  previewTemplate = validTemplate(settings.defaultTemplate);
-  exportTemplate = validTemplate(settings.exportTemplate);
+  metaLayers = init.layers || [];
+  project = init.project || null;
+  viewInfo = init.view || null;
+  document.body.classList.toggle('viewing', !!viewInfo);
+  defaults.preview = validTemplate(settings.defaultTemplate);
+  defaults.export = validTemplate(settings.exportTemplate || settings.defaultTemplate);
 
   translate();
   buildFileBar();
   buildToolbar();
-  fillTemplateSelect();
+  updateTemplateButton();
 
-  editor = ed.createEditor($('#editor-pane'), {
+  editor = ed.createEditor($('#editor-host'), {
     doc: init.content, settings, readOnly: init.readOnly,
-    onChange: onDocChanged, onSelection: updatePosition, onScroll: onEditorScroll, onDropFiles,
+    onChange: onDocChanged, onSelection: updatePosition, onScroll: onEditorScroll, onDropFiles, onPasteImages,
   });
   view = editor.view;
+  if (!viewInfo) {
+    versions = createVersionsUi({
+      qp, t, icon, button, isDirty, content, status,
+      hasFile: () => !!state.filePath,
+      saveDoc: () => save(false),
+      onWorking: () => schedulePreview(0),
+      extract: async () => { const ctx = await qp.metaContext(); return !!ctx && extractFrontMatter(ctx); },
+    });
+    versions.refresh();
+    qp.onVerChanged?.(() => versions.refresh());
+  } else setupViewBar();
   setViewMode(settings.viewMode, false);
   document.body.classList.toggle('show-outline', !!settings.outline);
   setupSplitter();
+  if (init.gotoLine) requestAnimationFrame(() => ed.goToLine(view, init.gotoLine - 1));
   updateTitle();
   updatePosition(view.state);
   updateWords();
@@ -89,14 +137,18 @@ async function boot() {
   view.focus();
 
   qp.onLoad(onLoad);
+  qp.onProject(onProject);
+  qp.onGoto((line) => ed.goToLine(view, line - 1));
   qp.onSaveAndClose(async () => { if (await save(false)) qp.closeNow(); });
   qp.onMenu(onMenu);
   qp.onSettings(onSettings);
   qp.onTemplates((list) => {
     templates = list; tplCache.clear(); tplVersion++;
-    previewTemplate = validTemplate(previewTemplate);
-    exportTemplate = validTemplate(exportTemplate);
-    fillTemplateSelect(); schedulePreview(0);
+    for (const k of TPL_KINDS) {
+      defaults[k] = validTemplate(defaults[k]);
+      if (tplOverride[k] && !templates.some((x) => x.id === tplOverride[k])) tplOverride[k] = null;
+    }
+    updateTemplateButton(); schedulePreview(0);
   });
   window.addEventListener('message', onFrameMessage);
   window.addEventListener('blur', () => { if (settings.autosave && isDirty() && state.filePath) save(false, true); });
@@ -129,66 +181,76 @@ function button(parent, { id, icon: ic, text, label, title, onClick, cls = '' })
 function buildToolbar() {
   const f = $('#tb-file');
   button(f, { icon: 'new', title: t('tb.new'), onClick: () => qp.newDoc() });
+  button(f, { icon: 'fromTemplate', title: t('menu.newFromTemplate'), onClick: () => command('newFromTemplate') });
   button(f, { icon: 'open', title: t('tb.open'), onClick: () => qp.openDialog() });
   button(f, { icon: 'save', title: t('tb.save'), onClick: () => save(false) });
+  button(f, { icon: 'saveTemplate', title: t('menu.saveAsTemplate'), onClick: () => command('saveAsTemplate') });
 
-  const fm = $('#tb-format');
+  button($('#tb-meta'), { id: 'btn-meta', icon: 'frontmatter', label: t('tb.frontMatter'), title: t('menu.frontMatter'), cls: 'meta', onClick: () => command('frontMatter') });
+
+  const fm = $('#format-bar');
+  fm.setAttribute('aria-label', t('tb.formatBar'));
+  const sep = () => fm.append(Object.assign(document.createElement('span'), { className: 'fb-sep-v' }));
+  button(fm, { icon: 'undo', title: t('menu.undo'), onClick: () => { undo(view); view.focus(); } });
+  button(fm, { icon: 'redo', title: t('menu.redo'), onClick: () => { redo(view); view.focus(); } });
+  sep();
   button(fm, { text: 'B', title: t('menu.bold'), onClick: () => command('bold') });
   button(fm, { text: '<i>I</i>', title: t('menu.italic'), onClick: () => command('italic') });
   button(fm, { text: '<s>S</s>', title: t('menu.strike'), onClick: () => command('strike') });
   button(fm, { icon: 'h', title: t('menu.heading'), onClick: () => command('cycleHeading') });
+  sep();
   button(fm, { icon: 'ul', title: t('menu.bullet'), onClick: () => command('bullet') });
   button(fm, { icon: 'ol', title: t('menu.numbered'), onClick: () => command('numbered') });
   button(fm, { icon: 'task', title: t('menu.task'), onClick: () => command('task') });
   button(fm, { icon: 'quote', title: t('menu.quote'), onClick: () => command('quote') });
+  sep();
   button(fm, { icon: 'link', title: t('menu.link'), onClick: () => command('link') });
   button(fm, { icon: 'image', title: t('menu.image'), onClick: () => command('image') });
   button(fm, { icon: 'codeblock', title: t('menu.codeBlock'), onClick: () => command('codeBlock') });
   button(fm, { icon: 'table', title: t('menu.table'), onClick: () => command('table') });
-  button(fm, { icon: 'frontmatter', title: t('menu.frontMatter'), onClick: () => command('frontMatter') });
+  fm.append(Object.assign(document.createElement('span'), { className: 'fb-grow' }));
+  button(fm, { icon: 'search', title: t('menu.find'), onClick: () => command('find') });
 
   const v = $('#tb-view');
   button(v, { id: 'btn-outline', icon: 'outline', title: t('tb.outline'), onClick: () => qp.setSettings({ outline: !settings.outline }) });
   for (const [mode, ic] of [['source', 'source'], ['split', 'split'], ['preview', 'preview']]) {
     button(v, { id: `btn-${mode}`, icon: ic, title: t(`menu.${mode}`), onClick: () => setViewMode(mode) });
   }
+  // the template of the live preview, after the eye: a click opens the picker
+  const pv = button(v, { id: 'tpl-prev', label: '…', title: t('tpk.previewTitle'), cls: 'tpl-chip', onClick: () => openPrintPicker('preview') });
+  pv.insertAdjacentHTML('afterbegin', '<svg class="tpl-doc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>');
+  pv.insertAdjacentHTML('beforeend', '<svg class="tpl-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
 
   const p = $('#tb-pdf');
-  button(p, { icon: 'layout', title: t('menu.manageTemplates'), onClick: () => qp.manageTemplates(currentTemplateId()) });
+  const xb = button(p, { id: 'tpl-btn', icon: 'layout', label: '…', title: t('tpk.exportTitle'), cls: 'tpl-btn', onClick: () => openPrintPicker('export') });
+  xb.querySelector('.lbl').insertAdjacentHTML('beforebegin', '<svg class="tpl-doc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>');
   button(p, { icon: 'eye', label: t('tb.pdfPreview'), title: t('tb.pdfPreview'), onClick: () => exportPdf(true) });
-  button(p, { icon: 'pdf', label: t('tb.exportPdf'), title: t('menu.exportPdf'), cls: 'primary', onClick: () => exportPdf(false) });
-  button(p, { icon: 'gear', title: t('tb.settings'), onClick: openSettings });
-  $('#template-select').addEventListener('change', (e) => chooseTemplate(e.target.value));
-  $('#export-select').addEventListener('change', (e) => { exportTemplate = e.target.value; updateTemplateStatus(); });
+  button(p, { icon: 'pdf', label: t('tb.exportPdf'), title: t('menu.exportPdf'), cls: 'primary', onClick: () => openPrintPicker('export') });
 }
 
-function fillTemplateSelect() {
-  for (const [sel, kind] of [[$('#template-select'), 'preview'], [$('#export-select'), 'export']]) {
-    sel.innerHTML = '';
-    for (const tp of templates) sel.add(new Option(tp.name, tp.id));
-    sel.value = currentTemplateId(kind);
-  }
-  syncTemplateSelects();
-}
-
-/** With `template:` in the front matter both selectors show it and are locked. */
-function syncTemplateSelects() {
+/**
+ * The names of the two templates in the toolbar: the preview's after the eye, the PDF's beside
+ * «Export PDF». A check: the document's own (`template:`); italic: chosen in this window only.
+ */
+function updateTemplateButton() {
   const fm = frontMatterTemplate();
-  for (const [sel, kind] of [[$('#template-select'), 'preview'], [$('#export-select'), 'export']]) {
-    const id = currentTemplateId(kind);
-    if (sel.value !== id) sel.value = id;
-    sel.disabled = !!fm;
-    sel.title = fm ? t('tb.fromFrontMatter') : '';
+  const name = (x) => templates.find((tp) => tp.id === x)?.name || x;
+  for (const [kind, sel] of [['preview', '#tpl-prev'], ['export', '#tpl-btn']]) {
+    const b = $(sel);
+    if (!b) continue;
+    const id = templateFor(kind);
+    const over = !!tplOverride[kind] && id !== (fm || defaults[kind]);
+    b.querySelector('.lbl').textContent = name(id);
+    b.classList.toggle('tpl-override', over);
+    b.classList.toggle('tpl-fromdoc', !!fm && id === fm);
+    b.dataset.scope = templates.find((x) => x.id === id)?.scope || '';
+    const what = t(kind === 'preview' ? 'tpk.previewTitle' : 'tpk.exportTitle');
+    b.title = `${what}: ${name(id)} · ${over ? (fm ? t('tb.tplOverride', { name: name(fm), source: templateSourceText() }) : t('tb.tplHere'))
+      : fm ? templateSourceText() : t(kind === 'preview' ? 'tb.tplDefaultPreview' : 'tb.tplDefaultExport')}`;
   }
-  updateTemplateStatus();
-}
-
-function updateTemplateStatus() {
-  const name = (id) => templates.find((x) => x.id === id)?.name || id;
-  const p = currentTemplateId('preview');
-  const x = currentTemplateId('export');
-  $('#st-template').textContent = p === x ? `${t('tb.template')}: ${name(p)}`
-    : `${t('tb.previewTemplate')}: ${name(p)} · ${t('tb.exportTemplate')}: ${name(x)}`;
+  const p = templateFor('preview');
+  const x = templateFor('export');
+  $('#st-template').textContent = p === x ? `${t('tb.template')}: ${name(p)}` : `${t('tb.template')}: ${name(p)} · PDF: ${name(x)}`;
 }
 
 // ------------------------------------------------------------------ file bar
@@ -199,12 +261,24 @@ function buildFileBar() {
     b.title = title || label;
     return b;
   };
-  fb('#fb-rename', 'rename', t('fb.rename')).addEventListener('click', startRename);
-  fb('#fb-move', 'move', t('fb.move'), t('fb.moveHint')).addEventListener('click', moveFile);
+  fb('#fb-project', 'project', t('fb.noProject')).addEventListener('click', () => qp.showProject());
+  // rename and move are seldom used: they are in the ⋮ menu, with language, theme and settings
   fb('#fb-autosave', 'autosave', t('fb.autosave'), t('fb.autosaveHint')).addEventListener('click',
     () => qp.setSettings({ autosave: !settings.autosave }));
   $('#fb-name').addEventListener('click', startRename);
-  $('#fb-dir').addEventListener('click', () => qp.reveal());
+  pathChip = createPathChip({ t, copy: (p) => qp.copyText(p), reveal: () => qp.reveal() });
+  $('#fb-path').replaceWith(pathChip.el);
+  createMoreMenu({
+    t, host: $('.fb-actions'), getSettings: () => settings, setSettings: (patch) => qp.setSettings(patch),
+    items: () => [
+      { label: t('fb.rename'), onClick: startRename },
+      { label: t('fb.move'), onClick: moveFile, disabled: !state.filePath },
+      { label: t('pm.reveal'), onClick: () => qp.reveal(), disabled: !state.filePath },
+      { label: t('menu.saveAsTemplate'), onClick: () => command('saveAsTemplate'), disabled: !!viewInfo },
+      null,
+      { label: `${t('set.title')}…`, onClick: openSettings },
+    ],
+  });
   const input = $('#fb-name-input');
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); finishRename(true); }
@@ -258,6 +332,106 @@ async function moveFile() {
   else if (r?.filePath) { state.filePath = r.filePath; updateTitle(); schedulePreview(0); status(t('st.moved', { path: r.filePath })); }
 }
 
+/** Where the locked template comes from: the front matter, the document's metadata, a folder or the project. */
+function templateSourceText() {
+  const src = resolveMeta(content(), metaLayers).origins.template;
+  if (!src || src === 'frontmatter') return t('tb.fromFrontMatter');
+  if (src === 'document') return t('tb.fromDocMeta');
+  const layer = metaLayers.find((l) => l.source === src);
+  return src === 'project' ? t('tb.fromProject', { name: layer?.label || '' }) : t('tb.fromFolder', { name: layer?.label || src.slice(7) });
+}
+
+// ------------------------------------------------------------------ document metadata (project)
+/** Front matter keys of the file, as the form locks them ("doc" fields one by one). */
+function frontMatterLocks() {
+  const { meta } = parseFrontMatter(content());
+  const locks = {};
+  for (const [k, v] of Object.entries(meta)) {
+    if (k === 'doc' && v && typeof v === 'object' && !Array.isArray(v)) for (const [f, x] of Object.entries(v)) locks[`doc.${f}`] = x;
+    else locks[k] = v;
+  }
+  for (const k of DOC_KEYS) if (meta[k] !== undefined && locks[`doc.${k}`] === undefined) locks[`doc.${k}`] = meta[k];
+  return locks;
+}
+
+/**
+ * Moves the front matter of the file into the document's metadata in the project: the values
+ * keep winning over folders and project, so the PDF does not change. The YAML block leaves the
+ * file as one edit of the editor, so Undo brings it back.
+ */
+async function extractFrontMatter(ctx) {
+  const text = content();
+  const { meta, error } = parseFrontMatter(text);
+  if (error) { $('#meta-error').textContent = t('st.yamlError', { msg: error }); status(t('st.yamlError', { msg: error }), true); return false; }
+  const values = structuredClone(ctx.own);
+  for (const [k, v] of Object.entries(meta)) {
+    if (k === 'doc' && v && typeof v === 'object' && !Array.isArray(v)) values.doc = { ...values.doc, ...v };
+    else if (DOC_KEYS.includes(k)) values.doc = { ...values.doc, [k]: v };
+    else values[k] = v;
+  }
+  const r = await qp.saveMeta(values);
+  if (r?.error) { $('#meta-error').textContent = r.error; status(r.error, true); return false; }
+  const body = splitFrontMatter(text).body.replace(/^(\r?\n)+/, '');
+  view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: body } });
+  status(t('st.extracted'));
+  return true;
+}
+
+async function openDocMeta() {
+  const ctx = await qp.metaContext();
+  if (!ctx) { openFrontMatter(); return; }
+  const dlg = $('#meta-dialog');
+  $('#meta-title').textContent = t('mf.docTitle');
+  $('#meta-hint').textContent = t('mf.docHint', { project: project.name });
+  const locks = frontMatterLocks();
+  const notice = $('#meta-notice');
+  notice.hidden = !Object.keys(locks).length;
+  notice.replaceChildren();
+  if (Object.keys(locks).length) {
+    notice.append(t('mf.frontMatterNotice', { n: Object.keys(locks).length }),
+      Object.assign(document.createElement('button'), { type: 'button', textContent: t('mf.extract'), title: t('mf.extractHint'),
+        onclick: async () => { if (await extractFrontMatter(ctx)) openDocMeta(); } }));
+  }
+  $('#meta-error').textContent = '';
+  let variables = [];
+  try {
+    const tpl = await getTemplate(currentTemplateId());
+    variables = Object.entries(tpl.manifest.variables || {});
+  } catch { /* no variables */ }
+  const form = buildMetaForm({ t, box: $('#meta-fields'), ctx, templates, locked: locks, variables, lang: document.documentElement.lang });
+  const cancel = $('#meta-form button[value=cancel]');
+  const apply = $('#meta-form button[value=apply]');
+  cancel.textContent = t('dlg.cancel');
+  apply.hidden = false;
+
+  $('#meta-form').onsubmit = async (e) => {
+    if (e.submitter?.value !== 'apply') return;
+    e.preventDefault();
+    form.clearErrors();
+    $('#meta-error').textContent = '';
+    let values;
+    try { values = form.values(); } catch (err) { if (err.key) form.setError(err.key, err.message); else $('#meta-error').textContent = err.message; return; }
+    const r = await qp.saveMeta(values);
+    if (r?.error) { if (r.key) form.setError(r.key, r.error); else $('#meta-error').textContent = r.error; return; }
+    status(t('st.metaSaved'));
+    if (!r?.newName) { dlg.close(); return; }
+    // the code no longer matches the file name: offer to rename, never do it on our own
+    notice.hidden = false;
+    notice.replaceChildren(t('mf.codeMismatch'), Object.assign(document.createElement('button'), {
+      type: 'button', textContent: t('mf.renameTo', { name: r.newName }),
+      onclick: async () => {
+        const rr = await qp.rename(r.newName);
+        if (rr?.error) { $('#meta-error').textContent = rr.error; return; }
+        if (rr?.filePath) { state.filePath = rr.filePath; updateTitle(); status(t('st.renamed', { name: displayName() })); }
+        dlg.close();
+      },
+    }));
+    apply.hidden = true;
+    cancel.textContent = t('mf.close');
+  };
+  dlg.showModal();
+}
+
 // ------------------------------------------------------------------ front matter dialog
 async function openFrontMatter() {
   const dlg = $('#fm-dialog');
@@ -298,7 +472,9 @@ async function openFrontMatter() {
     const mark = () => input.classList.toggle('set', input.value.trim() !== '');
     input.addEventListener('input', mark);
     mark();
-    row.append(label, input);
+    const isBool = !multiline && options === fmd.BOOL;
+    if (isBool) label.htmlFor = `${input.id}-check`;
+    row.append(label, isBool ? boolSwitch(input, { t }) : input);
     fs.append(row);
     fields.push({ key, kind, input, orig, multiline });
   };
@@ -315,7 +491,7 @@ async function openFrontMatter() {
     for (const [key, kind, options] of list) addRow(fs, key, kind, options);
   }
   try {
-    const tpl = await getTemplate(currentTemplateId('preview'));
+    const tpl = await getTemplate(currentTemplateId());
     const vars = Object.entries(tpl.manifest.variables || {}).filter(([k]) => !known.has(k));
     if (vars.length) {
       const fs = group(t('fm.variables', { name: templates.find((x) => x.id === tpl.id)?.name || tpl.id }));
@@ -346,6 +522,8 @@ async function openFrontMatter() {
 
 // ------------------------------------------------------------------ document state
 const content = () => (view ? view.state.doc.toString() : state.savedDoc);
+/** The file whose folder the preview resolves images from: the document's, or the one of the version shown. */
+const docPath = () => state.filePath || viewInfo?.basePath || null;
 const isDirty = () => content() !== state.savedDoc;
 
 function displayName() {
@@ -361,13 +539,17 @@ function updateTitle() {
   $('#fb-dirty').hidden = !dirty;
   $('#fb-readonly').hidden = !state.readOnly;
   $('#fb-readonly').textContent = t('fb.readOnly');
-  const dir = state.filePath ? state.filePath.replace(/[\\/][^\\/]*$/, '') : '';
-  $('#fb-dir').textContent = dir ? `— ${dir.replace(/^\/Users\/[^/]+/, '~')}` : '';
-  $('#fb-dir').title = dir ? t('menu.revealFile') : '';
-  $('#fb-dir').hidden = !dir;
-  $('#fb-move').disabled = !state.filePath;
-  $('#st-file').textContent = state.filePath || '';
-  $('#st-file').title = state.filePath || '';
+  // the bar shows the folder (the name is beside it); hover and copy give the whole path
+  pathChip?.set(state.filePath || null, state.filePath ? tildePath(state.filePath.replace(/[\\/][^\\/]*$/, '')) : '');
+  const pb = $('#fb-project');
+  pb.classList.toggle('none', !project);
+  pb.querySelector('.lbl').textContent = project ? project.name : t('fb.noProject');
+  pb.title = project ? t('fb.projectHint', { name: project.name }) : t('fb.noProjectHint');
+  const mb = $('#btn-meta');
+  if (mb) {
+    mb.querySelector('.lbl').textContent = project && state.filePath ? t('tb.metadata') : t('tb.frontMatter');
+    mb.title = project && state.filePath ? t('tb.metadataHint') : t('menu.frontMatter');
+  }
 }
 
 let lastDirty = null;
@@ -378,6 +560,7 @@ function onDocChanged() {
   updateWords();
   schedulePreview();
   scheduleAutosave();
+  versions?.onEdit();
 }
 
 function scheduleAutosave() {
@@ -401,7 +584,17 @@ async function save(saveAs, auto = false) {
   status(auto ? t('st.autosaved') : t('st.saved'));
   if (lastDirty) scheduleAutosave();
   schedulePreview(0);
-  return true;
+  return true;                 // the main process sends ver:changed after the save, which refreshes versions
+}
+
+/** The project of the file or its metadata changed: new layers for preview and PDF. */
+function onProject(ctx) {
+  if (ctx.filePath && ctx.filePath !== state.filePath) state.filePath = ctx.filePath;   // moved from the project window
+  metaLayers = ctx.layers || [];
+  project = ctx.project || null;
+  updateTitle();
+  schedulePreview(0);
+  versions?.refresh();
 }
 
 function onLoad({ filePath, content: text, keepView }) {
@@ -418,6 +611,7 @@ function onLoad({ filePath, content: text, keepView }) {
   qp.setState(false, text);
   updateTitle();
   schedulePreview(0);
+  versions?.refresh();
 }
 
 let statusTimer;
@@ -451,19 +645,149 @@ function validTemplate(id) {
 }
 
 function frontMatterTemplate() {
-  const id = metaText(parseFrontMatter(content()).meta.template);
+  const id = templateIdOf(resolveMeta(content(), metaLayers).meta, null);
   return id && templates.some((x) => x.id === id) ? id : null;
 }
 
-/** @param {'preview'|'export'} kind */
-function currentTemplateId(kind = 'preview') {
-  return frontMatterTemplate() || (kind === 'export' ? exportTemplate : previewTemplate);
+/** The print template of this window for `kind` ('preview' or 'export'). */
+function templateFor(kind) {
+  const o = tplOverride[kind];
+  return (o && templates.some((x) => x.id === o) ? o : null) || frontMatterTemplate() || defaults[kind];
+}
+/** The template of the live preview (and of the metadata form's variables). */
+const currentTemplateId = () => templateFor('preview');
+
+function chooseTemplate(kind, id) {
+  tplOverride[kind] = id === (frontMatterTemplate() || defaults[kind]) ? null : id;
+  updateTemplateButton();
+  if (kind === 'preview') schedulePreview(0);
 }
 
-function chooseTemplate(id) {
-  previewTemplate = id;
-  syncTemplateSelects();
-  schedulePreview(0);
+/**
+ * Makes `id` the document's own template: `template:` in the project record of the document, or
+ * in the front matter when the file has one there (it wins) or is not in a project.
+ */
+async function setDocumentTemplate(id) {
+  const text = content();
+  const ctx = project && state.filePath ? await qp.metaContext() : null;
+  const inFrontMatter = /^template\s*:/m.test(splitFrontMatter(text).yaml ?? '');
+  if (ctx && !inFrontMatter) {
+    const r = await qp.saveMeta({ ...structuredClone(ctx.own), template: id });
+    if (r?.error) return r.error;
+  } else {
+    const next = setFrontMatterKey(text, 'template', id);
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: next } });
+  }
+  tplOverride.preview = tplOverride.export = null;
+  return null;
+}
+
+/** Message for preview-frame.html: the document laid out with template `tpl`. */
+function renderMessage(tpl, text = content()) {
+  const doc = composeDocument({ markdown: text, template: tpl, filePath: docPath(), lang: document.documentElement.lang,
+                                mode: 'preview', layers: metaLayers, working: versions ? versions.isWorking() : viewInfo ? viewInfo.kind === 'commit' : !state.filePath,
+                                sanitize: (h) => DOMPurify.sanitize(h, sanitizeConfig) });
+  return {
+    doc,
+    msg: { type: 'render', html: doc.html, templateId: tpl.id, templateCssUrl: `${tpl.cssUrl}?v=${tplVersion}`,
+           baseHref: docPath() ? dirUrl(docPath()) : '', page: doc.page, assets: tpl.assets, coverHtml: doc.coverHtml },
+  };
+}
+
+const scopeLabel = (scope) => (scope === 'project' && project ? t('tpl.scope.project', { name: project.name }) : t(`tpl.scope.${scope}`));
+
+/**
+ * The print template picker. `preview`: the template of the live preview; `export`: the
+ * template of the PDF, and makes the PDF. A switch in the header goes from one to the other.
+ */
+async function openPrintPicker(mode) {
+  const fm = frontMatterTemplate();
+  const exp = mode === 'export';
+  const actions = exp
+    ? [{ value: 'use', label: t('tpk.use') }, { value: 'export', label: t('tpk.exportPdf'), primary: true }]
+    : [{ value: 'use', label: t('tpk.use'), primary: true }];
+  const tags = (id) => [
+    ...(id === fm ? [t('tpk.tagDoc')] : []),
+    ...(id === defaults.preview ? [t('tpk.tagDefPreview')] : []),
+    ...(id === defaults.export ? [t('tpk.tagDefExport')] : []),
+  ];
+  let other = false;
+  await openTemplatePicker({
+    t, title: t(exp ? 'tpk.exportTitle' : 'tpk.previewTitle'),
+    subtitle: state.filePath ? state.filePath.split(/[\\/]/).pop() : '',
+    items: templates.map((x) => ({ ...x, tags: tags(x.id) })), selectedId: templateFor(mode), scopeLabel, thumb: printThumb, actions,
+    hint: t(exp ? 'tpk.exportHint' : 'tpk.previewHint'),
+    modes: { value: mode, list: [{ value: 'preview', label: t('tpk.modePreview') }, { value: 'export', label: t('tpk.modeExport') }],
+             onChange: () => { other = true; } },
+    detail: (it, box) => printDetail(it, box, fm, mode),
+    onAction: async (value, it, h) => {
+      chooseTemplate(mode, it.id);
+      if (h.useForDoc?.checked) { const e = await setDocumentTemplate(it.id); if (e) return e; }
+      if (h.makeDefault?.checked) await qp.setSettings({ [exp ? 'exportTemplate' : 'defaultTemplate']: it.id });
+      if (value === 'export') exportPdf(false);
+      return true;
+    },
+  });
+  if (other) openPrintPicker(exp ? 'preview' : 'export');
+}
+
+function printDetail(it, box, fm, mode) {
+  const frame = document.createElement('div');
+  frame.className = 'tpk-preview';
+  const iframe = document.createElement('iframe');
+  iframe.title = t('menu.preview');
+  iframe.src = 'preview-frame.html';
+  frame.append(iframe);
+  const head = document.createElement('div');
+  head.innerHTML = '<h3></h3><p class="tpk-text"></p>';
+  head.querySelector('h3').textContent = it.name;
+  head.querySelector('p').textContent = it.description || it.id;
+  box.append(frame, head);
+  const onMsg = async (e) => {
+    if (e.source !== iframe.contentWindow || e.data?.type !== 'frame-ready') return;
+    window.removeEventListener('message', onMsg);
+    try { iframe.contentWindow.postMessage(renderMessage(await getTemplate(it.id)).msg, '*'); } catch { /* not readable */ }
+  };
+  window.addEventListener('message', onMsg);
+  const handle = {};
+  if (!viewInfo && !state.readOnly && it.id !== fm) {
+    const l = document.createElement('label');
+    l.className = 'tpk-check';
+    l.innerHTML = '<input type="checkbox"><span></span>';
+    const inFm = /^template\s*:/m.test(splitFrontMatter(content()).yaml ?? '');
+    handle.useForDoc = l.querySelector('input');
+    l.querySelector('span').innerHTML = `${t('tpk.useForDoc')}<br><small></small>`;
+    l.querySelector('small').textContent = `${t(project && state.filePath && !inFm ? 'tpk.useForDocProject' : 'tpk.useForDocFm')} · ${t('tpk.useForDocBoth')}`;
+    box.append(l);
+  } else if (it.id === fm) {
+    box.insertAdjacentHTML('beforeend', `<p class="tpk-text"><small></small></p>`);
+    box.lastElementChild.querySelector('small').textContent = templateSourceText();
+  }
+  if (defaults[mode] !== it.id) {
+    const d = document.createElement('label');
+    d.className = 'tpk-check';
+    d.innerHTML = '<input type="checkbox"><span></span>';
+    d.querySelector('span').innerHTML = `${t(mode === 'export' ? 'tpk.makeDefaultExport' : 'tpk.makeDefaultPreview')}<br><small></small>`;
+    d.querySelector('small').textContent = t('tpk.makeDefaultHint');
+    handle.makeDefault = d.querySelector('input');
+    box.append(d);
+  }
+  // a template that is not in the project: whoever shares the project does not have it
+  if (project && it.scope !== 'project') {
+    const w = document.createElement('div');
+    w.className = 'tpk-warn';
+    w.innerHTML = '<span></span><button type="button"></button>';
+    w.querySelector('span').textContent = t('tpk.notInProject', { scope: t(`tpl.shadowOf.${it.scope}`) });
+    const b = w.querySelector('button');
+    b.textContent = t('tpl.copyToProject');
+    b.onclick = async () => {
+      const r = await qp.copyTemplateToProject(it.id);
+      w.querySelector('span').textContent = r?.error || t('tpk.copied');
+      b.remove();
+    };
+    box.append(w);
+  }
+  return handle;
 }
 
 async function getTemplate(id) {
@@ -480,19 +804,14 @@ function schedulePreview(delay) {
 
 async function renderPreview() {
   const text = content();
-  const id = currentTemplateId('preview');
-  syncTemplateSelects();
+  const id = currentTemplateId();
+  updateTemplateButton();
   let tpl;
   try { tpl = await getTemplate(id); } catch (e) { status(e.message, true); return; }
-  const doc = composeDocument({ markdown: text, template: tpl, filePath: state.filePath, lang: document.documentElement.lang,
-                                mode: 'preview', sanitize: (h) => DOMPurify.sanitize(h, sanitizeConfig) });
+  const { doc, msg } = renderMessage(tpl, text);
   if (doc.result.error) status(t('st.yamlError', { msg: doc.result.error }), true);
   else if ($('#st-msg').classList.contains('error')) status('');
   renderOutline(doc.result.headings, doc.result.title);
-  const msg = {
-    type: 'render', html: doc.html, templateId: tpl.id, templateCssUrl: `${tpl.cssUrl}?v=${tplVersion}`,
-    baseHref: state.filePath ? dirUrl(state.filePath) : '', page: doc.page, assets: tpl.assets, coverHtml: doc.coverHtml,
-  };
   if (!frameReady) { pendingRender = msg; return; }
   $('#preview').contentWindow.postMessage(msg, '*');
 }
@@ -546,6 +865,8 @@ function setViewMode(mode, persist = true) {
   ws.classList.remove('mode-source', 'mode-split', 'mode-preview');
   ws.classList.add(`mode-${mode}`);
   for (const m of ['source', 'split', 'preview']) $(`#btn-${m}`)?.classList.toggle('active', m === mode);
+  const pv = $('#tpl-prev');
+  if (pv) pv.hidden = mode === 'source';   // no preview to lay out
   settings.viewMode = mode;
   if (persist) qp.setSettings({ viewMode: mode });
   if (mode !== 'preview') requestAnimationFrame(() => view.requestMeasure());
@@ -579,19 +900,99 @@ function setupSplitter() {
   $('#preview').addEventListener('pointerenter', () => { activePane = 'preview'; });
 }
 
+// ------------------------------------------------------------------ a version shown read only
+function setupViewBar() {
+  $('#view-bar').hidden = false;
+  $('#view-prev').title = t('view.prev');
+  $('#view-next').title = t('view.next');
+  $('#view-prev').setAttribute('aria-label', t('view.prev'));
+  $('#view-next').setAttribute('aria-label', t('view.next'));
+  $('#view-pick').setAttribute('aria-label', t('view.pick'));
+  $('#view-compare').textContent = t('view.compare');
+  $('#view-print').textContent = t('view.print');
+  $('#view-current').textContent = t('view.openCurrent');
+  const step = (d) => { const list = viewInfo.versions || []; const i = list.indexOf(viewInfo.version) + d; if (i >= 0 && i < list.length) stepTo(list[i]); };
+  $('#view-prev').onclick = () => step(1);             // newest first: the previous version is further down
+  $('#view-next').onclick = () => step(-1);
+  $('#view-pick').onchange = (e) => stepTo(e.target.value);
+  $('#view-compare').onclick = compareWithCurrent;
+  $('#view-print').onclick = async () => { const r = await qp.viewPrint(); if (r?.error) status(r.error, true); else if (!r?.archived) exportPdf(true); };
+  $('#view-restore').onclick = restoreShown;
+  $('#view-current').onclick = () => qp.viewOpenCurrent();
+  qp.onViewLoad((v) => {
+    viewInfo = v;
+    metaLayers = v.layers || [];
+    state.title = v.title;
+    onLoad({ filePath: null, content: v.content, keepView: false });
+    state.readOnly = true;
+    editor.setReadOnly(true);
+    renderViewBar();
+    if (v.compare) compareWithCurrent();
+  });
+  renderViewBar();
+  if (viewInfo.compare) requestAnimationFrame(compareWithCurrent);
+}
+
+function renderViewBar() {
+  const v = viewInfo;
+  const isVersion = v.kind === 'version';
+  const st = (k) => (k ? t(`ver.st.${k}`) : '');
+  $('#view-head').textContent = isVersion
+    ? [t('view.headVersion', { version: v.version }), st(v.status), v.date, v.approver].filter(Boolean).join(' · ')
+    : [t('view.headWork', { date: v.date }), v.author].filter(Boolean).join(' · ');
+  $('#view-sub').textContent = !isVersion ? t('view.workSub') : v.version === v.current ? t('view.isCurrent') : t('view.current', { version: v.current || '—' });
+  $('#view-step').hidden = !isVersion || (v.versions || []).length < 2;
+  const pick = $('#view-pick');
+  pick.replaceChildren(...(v.versions || []).map((n) => Object.assign(document.createElement('option'), { value: n, textContent: n, selected: n === v.version })));
+  const i = (v.versions || []).indexOf(v.version);
+  $('#view-prev').disabled = i < 0 || i >= v.versions.length - 1;
+  $('#view-next').disabled = i <= 0;
+  $('#view-restore').hidden = !isVersion;
+  $('#view-restore').textContent = t('view.restore', { version: v.version || '' });
+  updateTitle();
+}
+
+async function stepTo(version) {
+  const r = await qp.viewStep(version);
+  if (r?.error) status(r.error, true);
+}
+
+async function compareWithCurrent() {
+  const r = await qp.viewDiff();
+  if (!r || r.error) { status(r?.error || '', true); return; }
+  const dlg = $('#ver-history-dialog');
+  $('#ver-history-list').innerHTML = '';
+  $('#ver-history-nogit').hidden = true;
+  dlg.querySelector('h2').textContent = t('view.compareTitle', { version: viewInfo.version || viewInfo.date });
+  renderDiff({ box: $('#ver-diff'), title: $('#ver-diff-title'), body: $('#ver-diff-body'), t, old: r.old, cur: r.cur, version: viewInfo.version || viewInfo.date });
+  if (!dlg.open) dlg.showModal();
+}
+
+async function restoreShown() {
+  const v = viewInfo;
+  const list = v.versions || [];
+  const later = (v.list || list.map((n) => ({ version: n }))).slice(0, Math.max(0, list.indexOf(v.version)));
+  await confirmRestore({ t, name: v.name, version: v.version, status: v.status, later, shared: !!v.shared, run: () => qp.viewRestore() });
+}
+
 // ------------------------------------------------------------------ commands
 let headingCycle = 0;
 async function command(cmd, arg) {
-  if (state.readOnly && !['save', 'saveAs', 'exportPdf', 'pdfPreview', 'find', 'view', 'settings', 'reveal', 'template'].includes(cmd)) return;
+  if (state.readOnly && !['save', 'saveAs', 'exportPdf', 'pdfPreview', 'find', 'view', 'settings', 'reveal', 'template', 'choosePrintTemplate', 'newFromTemplate', 'saveAsTemplate'].includes(cmd)) return;
+  if (viewInfo && ['save', 'saveAs', 'reveal'].includes(cmd)) return;     // a version is not saved from here
   switch (cmd) {
     case 'save': return save(false);
     case 'saveAs': return save(true);
-    case 'exportPdf': return exportPdf(false);
+    case 'exportPdf': return openPrintPicker('export');
+    case 'choosePrintTemplate': return openPrintPicker('preview');
+    case 'saveAsTemplate': return saveAsTemplate();
+    case 'newFromTemplate': return openNewFromTemplate({ t, lang: document.documentElement.lang,
+      api: { list: qp.docTemplates, context: qp.docTemplateContext, create: qp.createFromTemplate } });
     case 'pdfPreview': return exportPdf(true);
     case 'reveal': return qp.reveal();
     case 'settings': return openSettings();
     case 'view': return setViewMode(arg);
-    case 'template': return chooseTemplate(arg);
+    case 'template': return chooseTemplate('preview', arg);
     case 'find': return ed.find(view, false);
     case 'replace': return ed.find(view, true);
     case 'bold': return ed.toggleInline(view, '**');
@@ -617,7 +1018,7 @@ async function command(cmd, arg) {
     case 'formatTable': return ed.formatTable(view);
     case 'hr': return ed.insertBlock(view, '---');
     case 'pageBreak': return ed.insertBlock(view, '\\newpage');
-    case 'frontMatter': return openFrontMatter();
+    case 'frontMatter': return project && state.filePath ? openDocMeta() : openFrontMatter();
     case 'rename': return startRename();
     case 'move': return moveFile();
     default: return undefined;
@@ -638,9 +1039,53 @@ async function onDropFiles(files, pos) {
   }
 }
 
+/**
+ * Images pasted in the editor: a file of the disk is linked where it is (as when dropped); image
+ * data (a screenshot) is saved in assets/ next to the document, which must have been saved once.
+ */
+async function onPasteImages(files, sel) {
+  const links = [];
+  for (const f of files) {
+    const abs = qp.pathForFile(f);
+    if (abs && /\.(png|jpe?g|gif|svg|webp)$/i.test(abs)) {
+      const rel = (await qp.relativePath(abs)).replace(/ /g, '%20');
+      links.push(`![${abs.split(/[\\/]/).pop().replace(/\.[^.]+$/, '')}](${rel})`);
+      continue;
+    }
+    const r = await qp.savePastedImage(new Uint8Array(await f.arrayBuffer()), f.type);
+    if (r?.error) { status(r.error, true); return; }
+    if (r?.rel) links.push(`![](${r.rel.replace(/ /g, '%20')})`);
+  }
+  if (!links.length) return;
+  view.dispatch({ changes: { from: sel.from, to: sel.to, insert: links.join('\n') }, selection: { anchor: sel.from + links.join('\n').length },
+                  userEvent: 'input.paste', scrollIntoView: true });
+  view.focus();
+}
+
+/** Save as Template…: a document template from this document (text, title, project metadata). */
+async function saveAsTemplate() {
+  if (viewInfo) return;
+  const ctx = await qp.saveAsTemplateContext();
+  if (!ctx) return;
+  const resolved = resolveMeta(content(), metaLayers).meta;
+  const stem = state.filePath ? state.filePath.split(/[\\/]/).pop().replace(/\.[^.]+$/, '') : '';
+  const h1 = /^#[ \t]+(.+?)[ \t#]*$/m.exec(splitFrontMatter(content()).body)?.[1];
+  const title = String(resolved.title || h1 || stem || '');
+  let meta = {};
+  if (ctx.inProject) {
+    const mc = await qp.metaContext();
+    const { doc, ...own } = mc?.own || {};
+    meta = own;
+  }
+  const r = await openSaveAsTemplate({ t, lang: document.documentElement.lang, text: content(), title, meta, ctx, metaTitle: !!resolved.title,
+    save: (data) => qp.saveAsTemplate(data) });
+  if (r?.ok) status(t(r.moved ? 'sat.doneMoved' : 'sat.done'));
+}
+
 async function exportPdf(preview) {
   status(t('st.exporting'));
-  const r = await qp.exportPdf(content(), currentTemplateId('export'), preview);
+  // the PDF template of this window is the one used, even over `template:` in the metadata
+  const r = await qp.exportPdf(content(), templateFor('export'), preview);
   if (!r) { status(''); return; }
   if (r.error) status(r.error, true);
   else status(preview ? '' : t('st.exported', { name: r.outPath.split(/[\\/]/).pop() }));
@@ -657,33 +1102,16 @@ function onSettings(s) {
   $('#btn-outline')?.classList.toggle('active', !!s.outline);
   if (prev.autosave !== s.autosave || prev.autosaveDelay !== s.autosaveDelay) { scheduleAutosave(); updateAutosaveButton(); }
   if (prev.autosave !== s.autosave) status(s.autosave ? t('st.autosaveOn') : t('st.autosaveOff'));
-  if (prev.language !== s.language) { qp.setState(isDirty(), content()); location.reload(); return; }
-  if (prev.defaultTemplate !== s.defaultTemplate) { previewTemplate = validTemplate(s.defaultTemplate); fillTemplateSelect(); schedulePreview(0); }
-  if (prev.exportTemplate !== s.exportTemplate) { exportTemplate = validTemplate(s.exportTemplate); fillTemplateSelect(); }
+  if (prev.language !== s.language) { qp.setState(isDirty(), content()); qp.reload(); return; }
+  if (prev.defaultTemplate !== s.defaultTemplate || prev.exportTemplate !== s.exportTemplate) {
+    defaults.preview = validTemplate(s.defaultTemplate);
+    defaults.export = validTemplate(s.exportTemplate || s.defaultTemplate);
+    updateTemplateButton(); schedulePreview(0);
+  }
 }
 
 function openSettings() {
-  const dlg = $('#settings-dialog');
-  const form = $('#settings-form');
-  const lang = $('#s-language');
-  lang.innerHTML = '';
-  lang.add(new Option(t('set.auto'), 'auto'));
-  for (const [code, name] of LANGUAGES) lang.add(new Option(name, code));
-  for (const dt of [$('#s-defaultTemplate'), $('#s-exportTemplate')]) {
-    dt.innerHTML = '';
-    for (const tp of templates) dt.add(new Option(tp.name, tp.id));
-  }
-  for (const el of form.elements) {
-    if (!el.name || !(el.name in settings)) continue;
-    if (el.type === 'checkbox') el.checked = !!settings[el.name];
-    else el.value = settings[el.name];
-  }
-  form.onchange = (e) => {
-    const el = e.target;
-    const v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value;
-    qp.setSettings({ [el.name]: v });
-  };
-  dlg.showModal();
+  openSettingsDialog({ t, settings, templates, setSettings: (patch) => qp.setSettings(patch) });
 }
 
 boot().catch((e) => { document.body.textContent = `Startup error: ${e.message}`; console.error(e); });

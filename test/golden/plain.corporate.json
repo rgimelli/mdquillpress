@@ -1,0 +1,343 @@
+{
+ "preview": {
+  "html": "<main class=\"qp-document\"><nav class=\"qp-toc\"><h1 class=\"qp-toc-title\">Contents</h1><ul><li class=\"qp-toc-l1\"><a href=\"#section\"><span class=\"qp-secnum\">1</span><span class=\"qp-toc-text\">Section</span></a></li></ul></nav>\n<div class=\"qp-page-break\"></div><p data-line=\"2\">No front matter: the single top heading becomes the title.</p>\n<h1 id=\"section\" data-line=\"4\"><span class=\"qp-secnum\">1</span> Section</h1>\n<p data-line=\"6\">Text with a <a href=\"https://example.com\">link</a> and <code>code</code>.</p>\n</main>",
+  "coverHtml": "<div class=\"cv\">\n  <div class=\"cv-logo\"><img class=\"qp-logo\" src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MjAiIGhlaWdodD0iMTEwIiB2aWV3Qm94PSIwIDAgNDIwIDExMCI+CiAgPHJlY3QgeD0iNCIgeT0iMTMiIHdpZHRoPSI4NCIgaGVpZ2h0PSI4NCIgcng9IjE4IiBmaWxsPSIjMWY0ZThjIi8+CiAgPHBhdGggZD0iTTI4IDcwVjQwbDE4IDE4IDE4LTE4djMwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHRleHQgeD0iMTA4IiB5PSI3MCIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjJhM2MiPllPVVIgTE9HTzwvdGV4dD4KPC9zdmc+Cg==\" alt=\"\"></div>\n  <div class=\"cv-title\">Plain document</div>\n  \n  \n  <div class=\"cv-meta\"></div>\n  <div class=\"cv-address\"><strong>Your Company Ltd</strong>\n1 Example Street, 00000 City\nVAT 00000000000</div>\n</div>\n",
+  "watermark": "",
+  "layout": {
+   "name": "Corporate",
+   "description": "Cover page, logo and info table in the header, contents, numbered sections.",
+   "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": "56mm",
+     "right": "15mm",
+     "bottom": "20mm",
+     "left": "15mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": false,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": true,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": true,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": true,
+    "depth": 1,
+    "title": "",
+    "newPage": true,
+    "pageNumbers": true
+   },
+   "headings": "auto",
+   "numberSections": "auto",
+   "numberDepth": 3,
+   "numberSeparator": ".",
+   "numberSuffix": "",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}{{#if version}} - {{version}}{{/if}}",
+   "header": {
+    "enabled": true,
+    "left": "",
+    "center": "",
+    "right": "",
+    "html": "<style>\n  .hdr-logo { height: 13mm; margin-bottom: 3mm; }\n  .hdr-logo img { height: 13mm; max-width: 60mm; object-fit: contain; object-position: left center; }\n  .hdr { width: 100%; border-collapse: collapse; table-layout: fixed; }\n  .hdr th, .hdr td { border: 0.75pt solid #b4b6cb; height: 8.5mm; padding: 0 3mm; text-align: left;\n                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .hdr th { width: 27%; font-weight: 700; font-size: 1.12em; }\n</style>\n<div class=\"hdr-logo\">{{logo}}</div>\n<table class=\"hdr\">\n  <tr><th>{{label_title}}</th><td>{{title}}</td></tr>\n  <tr><th>{{version ? label_version : label_date}}</th><td>{{version | date}}</td></tr>\n  {{#if attachment | author}}<tr><th>{{attachment ? label_attachment : label_author}}</th><td>{{attachment | author}}</td></tr>{{/if}}\n</table>\n",
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "8.5pt",
+    "color": "#111111",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": true,
+    "left": "",
+    "center": "",
+    "right": "{{footer | title}} – {{page}}",
+    "html": "",
+    "fontFamily": "Karla, sans-serif",
+    "fontSize": "8pt",
+    "color": "#1d1d1f",
+    "line": false,
+    "style": ""
+   },
+   "variables": {
+    "company": "Your Company Ltd",
+    "address": "1 Example Street, 00000 City\nVAT 00000000000",
+    "label_title": "Title",
+    "label_version": "Version",
+    "label_date": "Date",
+    "label_attachment": "Attachment",
+    "label_author": "Author"
+   },
+   "assets": {
+    "logo": "logo.svg"
+   },
+   "i18n": {
+    "it": {
+     "description": "Copertina, logo e tabella informazioni in intestazione, indice, sezioni numerate.",
+     "variables": {
+      "company": "La tua azienda S.r.l.",
+      "address": "Via Esempio 1, 00000 Città\nP. IVA 00000000000",
+      "label_title": "Titolo",
+      "label_version": "Versione",
+      "label_date": "Data",
+      "label_attachment": "Allegato",
+      "label_author": "Autore"
+     }
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 297,
+   "margin": {
+    "top": 56,
+    "right": 15,
+    "bottom": 20,
+    "left": 15
+   }
+  }
+ },
+ "body": {
+  "html": "<main class=\"qp-document\"><nav class=\"qp-toc\"><h1 class=\"qp-toc-title\">Contents</h1><ul><li class=\"qp-toc-l1\"><a href=\"#section\"><span class=\"qp-secnum\">1</span><span class=\"qp-toc-text\">Section</span></a></li></ul></nav>\n<div class=\"qp-page-break\"></div><p data-line=\"2\">No front matter: the single top heading becomes the title.</p>\n<h1 id=\"section\" data-line=\"4\"><span class=\"qp-secnum\">1</span> Section</h1>\n<p data-line=\"6\">Text with a <a href=\"https://example.com\">link</a> and <code>code</code>.</p>\n</main>",
+  "coverHtml": "",
+  "watermark": "",
+  "layout": {
+   "name": "Corporate",
+   "description": "Cover page, logo and info table in the header, contents, numbered sections.",
+   "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": "56mm",
+     "right": "15mm",
+     "bottom": "20mm",
+     "left": "15mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": false,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": true,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": true,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": true,
+    "depth": 1,
+    "title": "",
+    "newPage": true,
+    "pageNumbers": true
+   },
+   "headings": "auto",
+   "numberSections": "auto",
+   "numberDepth": 3,
+   "numberSeparator": ".",
+   "numberSuffix": "",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}{{#if version}} - {{version}}{{/if}}",
+   "header": {
+    "enabled": true,
+    "left": "",
+    "center": "",
+    "right": "",
+    "html": "<style>\n  .hdr-logo { height: 13mm; margin-bottom: 3mm; }\n  .hdr-logo img { height: 13mm; max-width: 60mm; object-fit: contain; object-position: left center; }\n  .hdr { width: 100%; border-collapse: collapse; table-layout: fixed; }\n  .hdr th, .hdr td { border: 0.75pt solid #b4b6cb; height: 8.5mm; padding: 0 3mm; text-align: left;\n                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .hdr th { width: 27%; font-weight: 700; font-size: 1.12em; }\n</style>\n<div class=\"hdr-logo\">{{logo}}</div>\n<table class=\"hdr\">\n  <tr><th>{{label_title}}</th><td>{{title}}</td></tr>\n  <tr><th>{{version ? label_version : label_date}}</th><td>{{version | date}}</td></tr>\n  {{#if attachment | author}}<tr><th>{{attachment ? label_attachment : label_author}}</th><td>{{attachment | author}}</td></tr>{{/if}}\n</table>\n",
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "8.5pt",
+    "color": "#111111",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": true,
+    "left": "",
+    "center": "",
+    "right": "{{footer | title}} – {{page}}",
+    "html": "",
+    "fontFamily": "Karla, sans-serif",
+    "fontSize": "8pt",
+    "color": "#1d1d1f",
+    "line": false,
+    "style": ""
+   },
+   "variables": {
+    "company": "Your Company Ltd",
+    "address": "1 Example Street, 00000 City\nVAT 00000000000",
+    "label_title": "Title",
+    "label_version": "Version",
+    "label_date": "Date",
+    "label_attachment": "Attachment",
+    "label_author": "Author"
+   },
+   "assets": {
+    "logo": "logo.svg"
+   },
+   "i18n": {
+    "it": {
+     "description": "Copertina, logo e tabella informazioni in intestazione, indice, sezioni numerate.",
+     "variables": {
+      "company": "La tua azienda S.r.l.",
+      "address": "Via Esempio 1, 00000 Città\nP. IVA 00000000000",
+      "label_title": "Titolo",
+      "label_version": "Versione",
+      "label_date": "Data",
+      "label_attachment": "Allegato",
+      "label_author": "Autore"
+     }
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 297,
+   "margin": {
+    "top": 56,
+    "right": 15,
+    "bottom": 20,
+    "left": 15
+   }
+  }
+ },
+ "header": "<style>\n  .qp-header { box-sizing: border-box; width: 100%; height: 56mm; margin: 0; padding: 0 15mm 8mm 15mm;\n          display: flex; flex-direction: column; justify-content: flex-end;\n          font-family: Inter, sans-serif, \"Helvetica Neue\", Helvetica, Arial; font-size: 8.5pt;\n          color: #111111; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  .qp-header * { box-sizing: border-box; }\n  .qp-header-row { display: flex; align-items: flex-end; gap: 4mm; padding-bottom: 0;  }\n  .qp-header-l, .qp-header-c, .qp-header-r { flex: 1 1 0; min-width: 0; }\n  .qp-header-c { text-align: center; } .qp-header-r { text-align: right; }\n  .qp-header img { max-height: 44mm; vertical-align: bottom; }\n</style><div class=\"qp-header\" style=\"\"><style>\n  .hdr-logo { height: 13mm; margin-bottom: 3mm; }\n  .hdr-logo img { height: 13mm; max-width: 60mm; object-fit: contain; object-position: left center; }\n  .hdr { width: 100%; border-collapse: collapse; table-layout: fixed; }\n  .hdr th, .hdr td { border: 0.75pt solid #b4b6cb; height: 8.5mm; padding: 0 3mm; text-align: left;\n                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .hdr th { width: 27%; font-weight: 700; font-size: 1.12em; }\n</style>\n<div class=\"hdr-logo\"><img class=\"qp-logo\" src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MjAiIGhlaWdodD0iMTEwIiB2aWV3Qm94PSIwIDAgNDIwIDExMCI+CiAgPHJlY3QgeD0iNCIgeT0iMTMiIHdpZHRoPSI4NCIgaGVpZ2h0PSI4NCIgcng9IjE4IiBmaWxsPSIjMWY0ZThjIi8+CiAgPHBhdGggZD0iTTI4IDcwVjQwbDE4IDE4IDE4LTE4djMwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHRleHQgeD0iMTA4IiB5PSI3MCIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjJhM2MiPllPVVIgTE9HTzwvdGV4dD4KPC9zdmc+Cg==\" alt=\"\"></div>\n<table class=\"hdr\">\n  <tr><th>Title</th><td>Plain document</td></tr>\n  <tr><th>Date</th><td></td></tr>\n  \n</table>\n</div>",
+ "footer": "<style>\n  .qp-footer { box-sizing: border-box; width: 100%; height: 20mm; margin: 0; padding: 6.666666666666667mm 15mm 0 15mm;\n          display: flex; flex-direction: column; justify-content: flex-start;\n          font-family: Karla, sans-serif, \"Helvetica Neue\", Helvetica, Arial; font-size: 8pt;\n          color: #1d1d1f; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  .qp-footer * { box-sizing: border-box; }\n  .qp-footer-row { display: flex; align-items: flex-start; gap: 4mm; padding-top: 0;  }\n  .qp-footer-l, .qp-footer-c, .qp-footer-r { flex: 1 1 0; min-width: 0; }\n  .qp-footer-c { text-align: center; } .qp-footer-r { text-align: right; }\n  .qp-footer img { max-height: 9.333333333333332mm; vertical-align: bottom; }\n</style><div class=\"qp-footer\" style=\"\"><div class=\"qp-footer-row\"><div class=\"qp-footer-l\"></div><div class=\"qp-footer-c\"></div><div class=\"qp-footer-r\">Plain document – <span class=\"pageNumber\"></span></div></div></div>",
+ "toc": [
+  "Section"
+ ],
+ "title": "Plain document",
+ "error": null,
+ "cover": {
+  "html": "<div class=\"qp-cover\"><div class=\"cv\">\n  <div class=\"cv-logo\"><img class=\"qp-logo\" src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MjAiIGhlaWdodD0iMTEwIiB2aWV3Qm94PSIwIDAgNDIwIDExMCI+CiAgPHJlY3QgeD0iNCIgeT0iMTMiIHdpZHRoPSI4NCIgaGVpZ2h0PSI4NCIgcng9IjE4IiBmaWxsPSIjMWY0ZThjIi8+CiAgPHBhdGggZD0iTTI4IDcwVjQwbDE4IDE4IDE4LTE4djMwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHRleHQgeD0iMTA4IiB5PSI3MCIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjJhM2MiPllPVVIgTE9HTzwvdGV4dD4KPC9zdmc+Cg==\" alt=\"\"></div>\n  <div class=\"cv-title\">Plain document</div>\n  \n  \n  <div class=\"cv-meta\"></div>\n  <div class=\"cv-address\"><strong>Your Company Ltd</strong>\n1 Example Street, 00000 City\nVAT 00000000000</div>\n</div>\n</div>",
+  "coverHtml": null,
+  "watermark": null,
+  "layout": {
+   "name": "Corporate",
+   "description": "Cover page, logo and info table in the header, contents, numbered sections.",
+   "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin": {
+     "top": "56mm",
+     "right": "15mm",
+     "bottom": "20mm",
+     "left": "15mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": false,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": true,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": true,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": true,
+    "depth": 1,
+    "title": "",
+    "newPage": true,
+    "pageNumbers": true
+   },
+   "headings": "auto",
+   "numberSections": "auto",
+   "numberDepth": 3,
+   "numberSeparator": ".",
+   "numberSuffix": "",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}{{#if version}} - {{version}}{{/if}}",
+   "header": {
+    "enabled": true,
+    "left": "",
+    "center": "",
+    "right": "",
+    "html": "<style>\n  .hdr-logo { height: 13mm; margin-bottom: 3mm; }\n  .hdr-logo img { height: 13mm; max-width: 60mm; object-fit: contain; object-position: left center; }\n  .hdr { width: 100%; border-collapse: collapse; table-layout: fixed; }\n  .hdr th, .hdr td { border: 0.75pt solid #b4b6cb; height: 8.5mm; padding: 0 3mm; text-align: left;\n                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n  .hdr th { width: 27%; font-weight: 700; font-size: 1.12em; }\n</style>\n<div class=\"hdr-logo\">{{logo}}</div>\n<table class=\"hdr\">\n  <tr><th>{{label_title}}</th><td>{{title}}</td></tr>\n  <tr><th>{{version ? label_version : label_date}}</th><td>{{version | date}}</td></tr>\n  {{#if attachment | author}}<tr><th>{{attachment ? label_attachment : label_author}}</th><td>{{attachment | author}}</td></tr>{{/if}}\n</table>\n",
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "8.5pt",
+    "color": "#111111",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": true,
+    "left": "",
+    "center": "",
+    "right": "{{footer | title}} – {{page}}",
+    "html": "",
+    "fontFamily": "Karla, sans-serif",
+    "fontSize": "8pt",
+    "color": "#1d1d1f",
+    "line": false,
+    "style": ""
+   },
+   "variables": {
+    "company": "Your Company Ltd",
+    "address": "1 Example Street, 00000 City\nVAT 00000000000",
+    "label_title": "Title",
+    "label_version": "Version",
+    "label_date": "Date",
+    "label_attachment": "Attachment",
+    "label_author": "Author"
+   },
+   "assets": {
+    "logo": "logo.svg"
+   },
+   "i18n": {
+    "it": {
+     "description": "Copertina, logo e tabella informazioni in intestazione, indice, sezioni numerate.",
+     "variables": {
+      "company": "La tua azienda S.r.l.",
+      "address": "Via Esempio 1, 00000 Città\nP. IVA 00000000000",
+      "label_title": "Titolo",
+      "label_version": "Versione",
+      "label_date": "Data",
+      "label_attachment": "Allegato",
+      "label_author": "Autore"
+     }
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 297,
+   "margin": {
+    "top": 56,
+    "right": 15,
+    "bottom": 20,
+    "left": 15
+   }
+  }
+ },
+ "fileName": "plain"
+}

@@ -97,6 +97,7 @@ watermark: Riservato
 template: corporate
 toc: true                      # indice (toc-depth, toc-title)
 cover: false                   # copertina sì/no, se il template ne ha una
+revisions: true                # pagina cartiglio sì/no
 number-sections: true
 number-depth: 2                # "#" → 1, "##" → 1.1
 number-suffix: "."             # 1.1.
@@ -109,6 +110,28 @@ footer: false                  # oppure toglila
 ---
 ```
 
+## Sezioni e cartiglio
+
+Il template dispone le parti del PDF: copertina (sempre la prima), pagina cartiglio, indice e
+testo. L'ordine si cambia in **Template › Gestisci template…**, nel riquadro **Sezioni**.
+
+La pagina cartiglio riporta i dati del documento e le sue versioni, dalla più recente. Compare
+quando il template la attiva e il documento ha qualche dato da riportare: una versione (anche un
+semplice `version:`), un codice, uno stato, un responsabile o approvatore, o una storia:
+
+```yaml
+code: GUIDA-001
+status: Approvato
+owner: Documentazione          # un nome o un ruolo
+approver: Prodotto
+cartiglio:
+  version: "1.1"
+  date: 2026-12-03
+  history:
+    - { version: "1.1", date: 2026-12-03, status: Approvato, note: Sezioni }
+    - { version: "1.0", date: 2026-12-02, status: Approvato, note: Prima edizione }
+```
+
 ## Placeholder
 
 Intestazione, piè di pagina, copertina e filigrana sono piccoli modelli con placeholder:
@@ -119,6 +142,7 @@ Intestazione, piè di pagina, copertina e filigrana sono piccoli modelli con pla
 | `{{page}}`, `{{pages}}` | numero di pagina e totale (intestazione e piè di pagina) |
 | `{{today}}`, `{{isodate}}`, `{{filename}}`, `{{filestem}}` | data di oggi, nome del file |
 | `{{logo}}` | il logo del template |
+| `{{cartiglio.version}}`, `{{doc.code}}` | un campo di una mappa |
 | `{{version \| date}}` | il primo valore non vuoto |
 | `{{version ? "Versione" : "Data"}}` | una condizione |
 | `{{#if author}}…{{else}}…{{/if}}` | un blocco condizionale |
@@ -126,3 +150,48 @@ Intestazione, piè di pagina, copertina e filigrana sono piccoli modelli con pla
 ## Interruzioni di pagina
 
 Un paragrafo con solo `\newpage` (o `\pagebreak`) inizia una nuova pagina nel PDF.
+
+# Progetti
+
+Un **progetto** è una cartella di documenti che condividono i propri dati: autore, approvatore,
+template, nome del PDF e i campi che definite voi si scrivono una volta per il progetto o per una
+cartella, e ogni documento li eredita. **Progetto › Progetto d’esempio…** ne copia uno da
+provare.
+
+## Creare e aprire
+
+**Progetto › Nuovo progetto…** trasforma una cartella in progetto, **Progetto › Apri progetto…** ne apre
+uno. Un documento di un progetto mostra il nome del progetto nella barra del file: un clic apre la
+finestra progetto, con una home, le cartelle, una tabella di tutti i documenti e un campo di
+ricerca (⌘F / Ctrl+F).
+
+I dati del progetto stanno nella cartella nascosta `.mdquill/` accanto ai documenti, in file YAML
+semplici che git può tracciare: `project.yml`, un `folder.yml` per cartella e un file per
+documento in `meta/`. I file Markdown non vengono toccati.
+
+## I valori, dal progetto al documento
+
+I valori si leggono dal progetto, poi da ogni cartella fino a quella del documento, poi dai
+metadati del documento; **il front matter del file vince sempre**. In **Formato › Front matter…**
+un documento di un progetto mostra i suoi metadati: i valori in grigio sono ereditati e dicono da
+dove; le chiavi del front matter compaiono bloccate. **Sposta nel progetto** trasferisce il front
+matter del file nel progetto, e il PDF resta uguale.
+
+**Impostazioni progetto** e **Metadati della cartella** (finestra progetto) impostano i valori che
+valgono sotto di loro; **Impostazioni progetto** definisce anche i vostri campi (testo, elenco o
+data), usabili come `{{chiave}}` nei template.
+
+## Codici dei documenti
+
+Ogni documento può avere un codice (`doc.code`, per esempio `PRC-004`), proposto dall’inizio del
+nome del file. Un codice appartiene a un solo documento; quando codice e nome del file non
+corrispondono viene proposta la rinomina. **Nuovo documento** propone il primo codice libero della
+cartella.
+
+## File e cartelle
+
+Nella finestra progetto, **Nuovo documento** e **Nuova cartella** agiscono nella cartella
+visualizzata; con il tasto destro su un documento o una cartella si rinomina o si sposta. I loro
+dati li seguono, e un documento aperto in una finestra continua a funzionare. Un file spostato
+fuori dall’app viene ritrovato se nel frattempo il contenuto non è cambiato; altrimenti la home
+segnala i suoi dati come orfani.

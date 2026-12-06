@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'">
+  <title>mdQuillPress</title>
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <style>
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; -webkit-user-select: none; user-select: none; cursor: default; }
+    .splash { position: relative; width: 100vw; height: 100vh; border-radius: 14px; overflow: hidden; background: #14213d;
+              font-family: Inter, -apple-system, "Segoe UI", sans-serif; color: #fff; -webkit-app-region: drag; }
+    /* the illustration fills the window, slightly enlarged and shifted so the pen and sheet sit above the band */
+    .splash img { position: absolute; left: -110px; top: -40px; width: 900px; height: 550px; }
+    .band { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; box-sizing: border-box; padding: 0 32px;
+            background: rgba(12, 20, 38, .9); border-top: 1px solid rgba(156, 201, 255, .18);
+            display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .title { display: flex; align-items: baseline; gap: 12px; }
+    h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+    h1 b { color: #ffc35c; font-weight: 700; }
+    .ver { font-size: 12px; font-weight: 500; color: #ffc35c; letter-spacing: .04em; }
+    .tag { margin: 0; font-size: 13px; line-height: 1.4; color: #c9d6ea; }
+    .right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 12px; color: #b4c1d6; text-align: right; white-space: nowrap; }
+    #status { color: #e3eaf5; }
+    .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+    .bar i { display: block; width: 22%; height: 100%; background: #ffc35c; animation: run 1.4s ease-in-out infinite; }
+    @keyframes run { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+    /* About (from the menu): no loading bar, a click closes it, the website is a link */
+    .about .splash { -webkit-app-region: no-drag; cursor: pointer; }
+    .about .bar { display: none; }
+    .about #site { color: #ffc35c; text-decoration: none; cursor: pointer; }
+    .about #site:hover { text-decoration: underline; }
+    .meta { position: absolute; top: 18px; left: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+            font-size: 11px; color: rgba(227, 234, 245, .75); text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+    .meta[hidden] { display: none; }
+    #versions { white-space: pre-line; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="splash">
+    <img src="splash-art.svg" alt="">
+    <div class="band">
+      <div class="brand">
+        <div class="title"><h1>md<b>Quill</b>Press</h1><span class="ver" id="version"></span></div>
+        <p class="tag" id="tag">Markdown documents and projects, printed beautifully to PDF.</p>
+      </div>
+      <div class="right"><span id="status">Starting…</span><span>Free software · GNU GPL v3</span><a id="site" hidden target="_blank"></a></div>
+    </div>
+    <div class="meta" id="meta" hidden><span id="versions"></span><span id="close"></span></div>
+    <div class="bar"><i></i></div>
+  </div>
+  <script src="splash.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+/*
+ * Corporate — mdQuillPress built-in template (GPL-3.0-or-later).
+ * Corporate report layout: cover page, running header with logo and an info
+ * table (in header.html), contents page, numbered sections each starting on a new page.
+ * Replace the logo and the company variables in the template manager.
+ */
+:root {
+  --qp-font: "Karla", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --qp-head-font: "Rubik", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --qp-accent: #1f4e8c;
+  --qp-ink: #1d1d1f;
+  --qp-rule: #b4b6cb;
+  --qp-code-bg: #f0f0f5;
+  --qp-note-bg: #eaf0f8;
+  --qp-cover-bg: #edecea;
+}
+
+/* ---------- body ---------- */
+.qp-document { font-size: 10pt; line-height: 1.45; letter-spacing: 0.01em; }
+.qp-document h1, .qp-document h2, .qp-document h3, .qp-document h4 { font-family: var(--qp-head-font); letter-spacing: 0; }
+.qp-document h1 { font-size: 15pt; font-weight: 700; color: var(--qp-accent); text-transform: uppercase; margin: 2mm 0 4.5mm; break-before: page; }
+.qp-document h2 { font-size: 12pt; font-weight: 700; color: #2a2a2e; margin: 7mm 0 2mm; }
+.qp-document h3 { font-size: 10.5pt; font-weight: 500; color: #2a2a2e; margin: 5mm 0 1.5mm; }
+.qp-document h4 { font-size: 10pt; font-weight: 500; color: #55586a; }
+.qp-document > h1:first-of-type, .qp-toc + .qp-page-break + h1, .qp-preview .qp-document h1 { break-before: auto; }
+.qp-preview .qp-document h1 { margin-top: 10mm; }
+blockquote { background: var(--qp-note-bg); border-left: 2.5pt solid var(--qp-accent); color: inherit; padding: 3.2mm 5mm 3.2mm 4.5mm; }
+th { background: #f4f5fb; font-family: var(--qp-head-font); font-weight: 500; }
+th, td { border: 0.75pt solid var(--qp-rule); padding: 2.2mm 2.6mm 2.8mm; }
+table { font-size: 9pt; }
+pre.qp-code { border: 0.75pt solid #e2e2ec; border-radius: 0; font-size: 7.8pt; }
+
+/* ---------- contents ---------- */
+.qp-toc { font-size: 11pt; }
+.qp-toc .qp-toc-title { display: none; }
+.qp-toc a { padding-top: 3.2mm; }
+.qp-toc .qp-toc-l1 a::after { content: ""; flex: 1; margin: 0 0 0.3em 2.5mm; border-bottom: 0.75pt dotted #555; }
+.qp-toc .qp-secnum { min-width: 11mm; }
+
+/* ---------- title block (preview only: the PDF has the cover) ---------- */
+.qp-titleblock { background: var(--qp-cover-bg); padding: 10mm; text-align: center; }
+.qp-titleblock .qp-title { font: 700 15pt/1.3 Inter, sans-serif; color: #000; }
+
+/* ---------- cover page ---------- */
+.qp-cover { background: var(--qp-cover-bg); position: relative; overflow: hidden; }
+.cv { position: absolute; inset: 0; }
+.cv-logo { position: absolute; top: 90mm; left: 0; right: 0; text-align: center; }
+.cv-logo img { width: 107mm; height: auto; }
+.cv-title { position: absolute; top: 128mm; left: 20mm; right: 20mm; text-align: center; font: 700 15pt/1.3 Inter, sans-serif; color: #000; }
+.cv-subtitle { position: absolute; top: 142mm; left: 20mm; right: 20mm; text-align: center; font: 400 11pt/1.3 Inter, sans-serif; color: #333; }
+.cv-watermark { position: absolute; top: 155mm; left: 0; right: 0; text-align: center; font: 400 64pt/1 Inter, sans-serif; color: rgba(122, 130, 152, 0.55); }
+.cv-meta { position: absolute; top: 180mm; left: 0; right: 0; text-align: center; font: 400 10pt Inter, sans-serif; color: #555; }
+.cv-address { position: absolute; top: 252mm; left: 118mm; right: 10mm; font: 9pt/2 var(--qp-font); white-space: pre-line; }
+.cv-address strong { font-weight: 700; }
+
+/* ---------- watermark ---------- */
+.qp-watermark span { font-family: Inter, sans-serif; font-size: 72pt; color: rgba(122, 130, 152, 0.35); transform: none; }
+
+/* revision history page */
+.qp-revisions-title { font: 700 15pt/1.3 var(--qp-head-font); color: var(--qp-accent); text-transform: uppercase; margin: 2mm 0 4.5mm; }
+.qp-revisions-info th { background: #f4f5fb; }

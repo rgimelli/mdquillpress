@@ -1,191 +1,148 @@
+<div align="center">
+
+<img src="build/icon.png" width="112" alt="mdQuillPress">
+
 # mdQuillPress
 
-*[Leggi in italiano](README.it.md)*
+### Write in Markdown. Publish like a pro. Keep every document under control.
 
-A free, open source Markdown editor for **macOS and Windows** (Linux builds too) with live preview
-and **PDF export through templates**: page size and margins, fonts, colors, cover page, table of
-contents, watermark and fully customizable **header and footer** with placeholders and page numbers.
+An advanced Markdown editor with **templates**, **print‑ready PDF layouts**, **document projects**,
+an **approval workflow** with **versioning**, and **teamwork**: all in one desktop app, free and
+open source.
 
-<img src="build/icon.png" width="128" alt="mdQuillPress icon">
+[![Download for macOS](https://img.shields.io/badge/Download-macOS-111111?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/rgimelli/mdquillpress/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/Download-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/rgimelli/mdquillpress/releases/latest)
+[![Download for Linux](https://img.shields.io/badge/Download-Linux-E95420?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/rgimelli/mdquillpress/releases/latest)
 
-[![Build](https://github.com/rgimelli/mdquillpress/actions/workflows/build.yml/badge.svg)](https://github.com/rgimelli/mdquillpress/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/rgimelli/mdquillpress?label=release&color=2563eb)](https://github.com/rgimelli/mdquillpress/releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-16a34a)](LICENSE)
+![English · Italiano](https://img.shields.io/badge/languages-English%20%C2%B7%20Italiano-8b5cf6)
 
-**Download:** [GitHub Releases](https://github.com/rgimelli/mdquillpress/releases) — macOS `.dmg` (Apple Silicon / Intel), Windows installer and portable `.exe`.
+[Features](#what-you-can-do) · [Download](#download) · [Coming next](#coming-next) · [Documentation](docs/README.md) · *[Leggi in italiano](README.it.md)*
 
-## Features
+<img src="docs/images/editor.png" width="900" alt="The mdQuillPress editor: Markdown on the left, the live preview with the Corporate template on the right">
 
-- **Three views**: source, split (editor + live preview, synchronized scrolling), preview. The
-  preview shows the template's cover page too.
-- **Editor** (CodeMirror 6): Markdown and YAML front matter highlighting, code highlighting for
-  dozens of languages, search and replace, multiple cursors, list continuation, formatting
-  shortcuts (bold, italic, headings, lists, tasks, quotes, links, images, code, tables), table
-  alignment, drag & drop of images (inserted as relative links), outline panel.
-- **Markdown**: CommonMark + GFM tables, task lists, footnotes, definition lists, admonitions
-  (`::: warning` and GitHub `> [!NOTE]`), math (KaTeX), diagrams (Mermaid), page breaks (`\newpage`).
-- **PDF export** with the same renderer as the preview (Chromium), offline: fonts, Mermaid and
-  KaTeX are bundled. Clickable contents and PDF bookmarks, document metadata. The result opens in
-  the built-in PDF viewer (or in the default app). **PDF Preview** shows it without saving.
-- **Two templates at a time**: one for the live preview and one for the PDF, both chosen in the
-  toolbar; their defaults are set in the template manager (**Default for Preview**, **Default for
-  PDF**) or in Settings. `template:` in the front matter sets both.
-- **PDF file name per template**, with placeholders: e.g. `{{filestem}} - v{{version}}` or
-  `{{isodate}} {{title}}`; the front matter key `pdf-name` overrides it.
-- **Templates**: three built-in (Modern, Classic, Corporate) and your own, created from scratch
-  (**+ New**) or by duplicating one, and edited in the template manager (page, structure, header/footer slots or custom HTML, variables, logo,
-  CSS, cover page HTML), importable as folders.
-- **Files**: New, Open, Open Recent, Save, Save As, **autosave**, reload on external changes,
-  warning on unsaved changes, one window per document.
-- **File association**: double click a `.md` file to open it in mdQuillPress.
-- **Command line**: `mdquillpress --export file.md [--out file.pdf] [--template id]`.
-- **Bilingual, English and Italian**: interface and menus, built-in templates (names, labels such
-  as Title/Version or Titolo/Versione), contents title, guide. The language follows the system or
-  is chosen in **View › Language** (windows reload, unsaved text is kept); templates follow the
-  document language (`lang: it` or `lang: en` in the front matter), else the interface language.
-- **File bar** above the toolbar: click the name to rename the file, **Move…** to another folder,
-  **Autosave** on/off (the same setting as in Settings).
-- **Front matter editor** (toolbar button, **Format › Front Matter…**): every supported key with
-  its current value, the template's variables and the document's other keys; only changed keys are
-  rewritten.
-- **Contents with page numbers** in the PDF; configurable section numbering (levels, separator,
-  suffix).
-- **File › Samples › Guide**; **Help › About** shows the version.
-- Light and dark theme.
+</div>
 
-## Templates
+## What you can do
 
-A template is a folder:
+<table>
+<tr>
+<td width="50%" valign="top">
 
-| File | Purpose |
+### ✍️ [Write with an advanced editor](docs/editor.md)
+Markdown with live preview side by side, tables, footnotes, math, Mermaid diagrams, callouts.
+Paste or drop images, outline, search and replace, autosave.
+
+</td>
+<td width="50%" valign="top">
+
+### 🧩 [Start from templates](docs/document-templates.md)
+New documents from customizable templates (minutes, procedures, reports…) that ask for
+title and fields and fill in names, dates and codes. Turn any document into a template.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🖨️ [Print‑ready PDF, your layout](docs/print-and-pdf.md)
+Cover page, header and footer with your data and page numbers, table of contents, section
+numbering, revision history page, watermark, logo. Design your own export templates.
+
+</td>
+<td valign="top">
+
+### 🗂️ [Organize document projects](docs/projects.md)
+A folder becomes a project: shared data and templates, your own fields, document codes,
+inheritance from project and folders, a table of every document, full‑text search.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### ✅ [Run an approval workflow with versions](docs/workflow-and-versions.md)
+Draft → In review → Approved → Obsolete. Numbered versions, revision history in the PDF,
+archived PDFs, compare and restore any version.
+
+</td>
+<td valign="top">
+
+### 👥 [Work as a team](docs/teamwork.md)
+Share a project through a network folder or GitHub, GitLab, Gitea, Bitbucket. One click to
+synchronize, guided conflict resolution, shared template libraries.
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+<img src="docs/images/pdf-pages.png" width="900" alt="A PDF exported with the Corporate template: cover, revision history, table of contents and a page of text">
+<br><sub>One Markdown file, one click: cover, revision history, contents, numbered sections, header and footer.</sub>
+</div>
+
+## Why mdQuillPress
+
+- **Plain files, no lock‑in.** Documents are Markdown, project data is readable YAML, history is
+  standard git. Everything stays on your disk or your own server.
+- **The look is in the template, not in the text.** Writers write; one template gives every
+  document of the team the same professional layout.
+- **From a single note to a managed document system.** Start with one file; grow into projects,
+  codes, approvals and versions when you need them.
+- **Works offline.** Fonts, diagrams and math are built in: no cloud service required.
+- **Free and open source** (GPL‑3.0), for macOS, Windows and Linux, in English and Italian.
+
+## Download
+
+| Platform | Package |
 | --- | --- |
-| `template.json` | Page, structure, header, footer, watermark, variables, assets |
-| `style.css` | Style of the document (preview and PDF) |
-| `cover.html` | Cover page, with placeholders (optional) |
-| `header.html` | Custom header HTML (optional, otherwise left/center/right slots) |
-| `logo.*` | Images referenced in `assets` |
+| **macOS** | `.dmg` for Apple Silicon and for Intel |
+| **Windows** | installer (x64, ARM64) and portable `.exe` |
+| **Linux** | `AppImage` and `.deb` |
 
-Built-in templates live in `templates/`; user templates in the app data folder
-(`~/Library/Application Support/mdQuillPress/templates` on macOS,
-`%APPDATA%\mdQuillPress\templates` on Windows): **Templates › Open Templates Folder**.
+**[⬇ Get the latest release](https://github.com/rgimelli/mdquillpress/releases/latest)**
 
-### Placeholders (header, footer, cover, watermark)
+> [!NOTE]
+> **With or without git?** Every package comes in two flavours.
+> - **Standard** (smaller): uses the git already on your computer (2.31 or later) for
+>   [history and sharing](docs/teamwork.md). Without git, everything else works.
+> - **`with-git`**: includes its own git, nothing else to install. Choose it on Windows, or on a
+>   Mac without the Command Line Tools, if you want versions and teamwork.
 
-| Syntax | Meaning |
+Builds are not code‑signed yet: on macOS open the app the first time with right click › **Open**;
+on Windows confirm the SmartScreen prompt. To build it yourself see
+[Build from source](docs/build.md).
+
+## Coming next
+
+- 📄 **Export to Word (.docx)**: the same document, with headings, tables, images and its data,
+  for whoever needs to keep working in Word.
+- 📐 **draw.io diagrams**: draw and edit diagrams with draw.io beside your text, kept with the
+  document and printed in the PDF.
+
+See the [roadmap](docs/roadmap.md) for details.
+
+## Documentation
+
+| Area | Pages |
 | --- | --- |
-| `{{title}}`, `{{author}}`, `{{anykey}}` | Front matter value, else template variable |
-| `{{page}}`, `{{pages}}` | Page number, total pages (header and footer) |
-| `{{today}}`, `{{isodate}}`, `{{year}}` | Today's date (long, `YYYY-MM-DD`, year) |
-| `{{filename}}`, `{{filestem}}`, `{{logo}}` | File name, file name without extension, template logo |
-| `{{version \| date \| "draft"}}` | First non-empty alternative; `"..."` is literal |
-| `{{version ? "Version" : "Date"}}` | Condition |
-| `{{#if author}}…{{else}}…{{/if}}` | Conditional block |
+| Getting started | [Editor](docs/editor.md) · [Document templates](docs/document-templates.md) |
+| Output | [Print and PDF](docs/print-and-pdf.md) · [Template and front matter reference](docs/reference.md) |
+| Document management | [Projects](docs/projects.md) · [Workflow and versions](docs/workflow-and-versions.md) · [Teamwork](docs/teamwork.md) |
+| More | [Roadmap](docs/roadmap.md) · [Build from source](docs/build.md) · [Changelog](CHANGELOG.md) |
 
-A front matter key set to `""` counts as given: with `{{watermark | "Confidential"}}`,
-`watermark: ""` removes the default watermark.
+The complete guide is also inside the app: **Help › Markdown & Template Guide**.
 
-### Languages in a template
-
-`template.json` can translate its name, description, variables and contents title:
-
-```json
-"variables": { "label_title": "Title" },
-"i18n": { "it": { "name": "Aziendale", "variables": { "label_title": "Titolo" } } }
-```
-
-### PDF file name
-
-`"fileName": "{{filestem}}{{#if version}} - {{version}}{{/if}}"` in `template.json` (or the
-**PDF file name** field of the template manager) gives the name proposed by **Export PDF** and
-used by the command line.
-
-### Front matter
-
-```yaml
----
-title: Integration plan       # or a single "#" heading
-subtitle: Phase 2
-author: Jane Doe
-version: "Draft 2"
-date: 2026-11-30
-template: corporate
-toc: true                     # toc-depth, toc-title, toc-pages: false (no page numbers)
-cover: true
-number-sections: true         # true, false, auto
-number-depth: 2               # 1 = "#" only, 2 = "#" and "##"…
-number-separator: "."         # between levels: 1.2
-number-suffix: "."            # after the number: 1.2.
-watermark: Confidential
-header: { left: "{{title}}", right: "{{page}}" }   # per-document override, or header: false
-footer: Integration plan       # a plain value usable as {{footer}}
-page-size: A4                  # orientation: landscape, margin: 20mm
-lang: en                       # language of template labels and contents title
-pdf-name: "{{isodate}} {{title}}"   # PDF file name for this document
----
-```
-
-The full guide is in the app (**Help › Markdown & Template Guide**) and in `samples/`.
-
-## Build from source
-
-Requirements: Node.js 20+ and npm.
-
-```bash
-npm install
-npm start                 # run in development
-npm run dist:mac          # macOS .dmg/.zip (arm64 + x64) in release/
-npm run dist:win          # Windows installer + portable in release/
-node scripts/build.mjs && npx electron . --export samples/guide.md --out /tmp/guide.pdf
-```
-
-Builds are not code-signed: on macOS open the app the first time with right click › Open; on
-Windows SmartScreen asks for confirmation.
-
-### Project layout
-
-| Path | Content |
-| --- | --- |
-| `src/main` | Electron main process: windows, files, menu, settings, templates, PDF export |
-| `src/preload` | Context-isolated bridges |
-| `src/renderer` | Editor UI, preview frame, export layout window, template manager |
-| `src/shared` | Markdown rendering, front matter, placeholders, layout, i18n |
-| `templates` | Built-in templates |
-| `scripts` | Build (esbuild) and third-party notices generator |
-
-## Known limitations
-
-- The table of contents in the PDF has no page numbers (links and PDF bookmarks work).
-- Header and footer also appear on the first text page; with a cover page, page numbers start
-  after the cover.
-- Builds for macOS and Windows are produced by electron-builder; Windows has not yet been tested
-  on a real machine.
-
-## License and acknowledgements
+## License
 
 Copyright © 2026 Riccardo Gimelli and contributors.
 
-mdQuillPress is free software: you can redistribute it and/or modify it under the terms of the
-[GNU General Public License](LICENSE) as published by the Free Software Foundation, either
-version 3 of the License, or (at your option) any later version. It is distributed in the hope
-that it will be useful, but WITHOUT ANY WARRANTY; see the license for details.
+mdQuillPress is free software under the [GNU General Public License v3.0 or later](LICENSE). It is
+distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; see the license for
+details. It is built on free and open source software: see
+[acknowledgements](docs/build.md#acknowledgements) and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-It is built entirely on free and open source software. Thanks to the authors of:
-
-| Component | Used for | License |
-| --- | --- | --- |
-| [Electron](https://www.electronjs.org) (Chromium, Node.js) | Desktop runtime, PDF printing | MIT (Chromium: BSD-3-Clause and others) |
-| [CodeMirror 6](https://codemirror.net) | Editor | MIT |
-| [markdown-it](https://github.com/markdown-it/markdown-it) and plugins (footnote, deflist, container, task-lists, anchor, texmath) | Markdown rendering | MIT, ISC, Unlicense |
-| [highlight.js](https://highlightjs.org) | Code highlighting | BSD-3-Clause |
-| [Mermaid](https://mermaid.js.org) | Diagrams | MIT (bundles elkjs, EPL-2.0) |
-| [KaTeX](https://katex.org) | Math | MIT |
-| [DOMPurify](https://github.com/cure53/DOMPurify) | HTML sanitizing | Apache-2.0 / MPL-2.0 |
-| [js-yaml](https://github.com/nodeca/js-yaml) | Front matter | MIT |
-| [pdf-lib](https://pdf-lib.js.org) | Cover page merge, PDF metadata | MIT |
-| [Fontsource](https://fontsource.org): Inter, Source Serif 4, JetBrains Mono, Karla, Rubik, Roboto | Fonts | SIL OFL 1.1 |
-| [esbuild](https://esbuild.github.io), [electron-builder](https://www.electron.build) | Build and packaging (not shipped) | MIT |
-
-The complete list, with versions and the full license texts of every shipped package and its
-dependencies, is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (regenerate it with
-`npm run notices`), also available from **Help › Third-Party Licenses**.
-
-The Corporate template layout is inspired by the author's earlier `md2pdf` script (pandoc +
-headless Chrome).
+<sub>draw.io is a trademark of draw.io Ltd. Word is a trademark of Microsoft Corporation. mdQuillPress
+is not made or endorsed by either.</sub>

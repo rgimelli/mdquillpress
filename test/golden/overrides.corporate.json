@@ -1,0 +1,346 @@
+{
+ "preview": {
+  "html": "<main class=\"qp-document\"><header class=\"qp-titleblock\" data-line=\"0\"><h1 class=\"qp-title\">Overrides</h1><p class=\"qp-subtitle\">Every layout key the front matter can change</p><p class=\"qp-author\">Test Author</p><p class=\"qp-date\">2026-01-10</p></header>\n<nav class=\"qp-toc\"><h1 class=\"qp-toc-title\">Sommario</h1><ul><li class=\"qp-toc-l1\"><a href=\"#one\"><span class=\"qp-secnum\">1)</span><span class=\"qp-toc-text\">One</span></a></li><li class=\"qp-toc-l2\"><a href=\"#one-point-one\"><span class=\"qp-secnum\">1-1)</span><span class=\"qp-toc-text\">One point one</span></a></li><li class=\"qp-toc-l3\"><a href=\"#deep\"><span class=\"qp-toc-text\">Deep</span></a></li><li class=\"qp-toc-l1\"><a href=\"#two\"><span class=\"qp-secnum\">2)</span><span class=\"qp-toc-text\">Two</span></a></li></ul></nav>\n<div class=\"qp-page-break\"></div><h1 id=\"one\" data-line=\"31\"><span class=\"qp-secnum\">1)</span> One</h1>\n<h2 id=\"one-point-one\" data-line=\"33\"><span class=\"qp-secnum\">1-1)</span> One point one</h2>\n<h3 id=\"deep\" data-line=\"35\">Deep</h3>\n<h1 id=\"two\" data-line=\"37\"><span class=\"qp-secnum\">2)</span> Two</h1>\n</main>",
+  "coverHtml": "",
+  "watermark": "",
+  "layout": {
+   "name": "Corporate",
+   "description": "Copertina, logo e tabella informazioni in intestazione, indice, sezioni numerate.",
+   "page": {
+    "size": "A5",
+    "orientation": "landscape",
+    "margin": {
+     "top": "30mm",
+     "right": "15mm",
+     "bottom": "20mm",
+     "left": "12mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": true,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": false,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": true,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": true,
+    "depth": 3,
+    "title": "Sommario",
+    "newPage": true,
+    "pageNumbers": false
+   },
+   "headings": "auto",
+   "numberSections": true,
+   "numberDepth": 2,
+   "numberSeparator": "-",
+   "numberSuffix": ")",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}{{#if version}} - {{version}}{{/if}}",
+   "header": {
+    "enabled": true,
+    "left": "{{title}}",
+    "center": "",
+    "right": "{{author}}",
+    "html": "",
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "8.5pt",
+    "color": "#111111",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": false,
+    "left": "",
+    "center": "",
+    "right": "{{footer | title}} – {{page}}",
+    "html": "",
+    "fontFamily": "Karla, sans-serif",
+    "fontSize": "8pt",
+    "color": "#1d1d1f",
+    "line": false,
+    "style": ""
+   },
+   "variables": {
+    "company": "La tua azienda S.r.l.",
+    "address": "Via Esempio 1, 00000 Città\nP. IVA 00000000000",
+    "label_title": "Titolo",
+    "label_version": "Versione",
+    "label_date": "Data",
+    "label_attachment": "Allegato",
+    "label_author": "Autore"
+   },
+   "assets": {
+    "logo": "logo.svg"
+   },
+   "i18n": {
+    "it": {
+     "description": "Copertina, logo e tabella informazioni in intestazione, indice, sezioni numerate.",
+     "variables": {
+      "company": "La tua azienda S.r.l.",
+      "address": "Via Esempio 1, 00000 Città\nP. IVA 00000000000",
+      "label_title": "Titolo",
+      "label_version": "Versione",
+      "label_date": "Data",
+      "label_attachment": "Allegato",
+      "label_author": "Autore"
+     }
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 148,
+   "margin": {
+    "top": 30,
+    "right": 15,
+    "bottom": 20,
+    "left": 12
+   }
+  }
+ },
+ "body": {
+  "html": "<main class=\"qp-document\"><header class=\"qp-titleblock\" data-line=\"0\"><h1 class=\"qp-title\">Overrides</h1><p class=\"qp-subtitle\">Every layout key the front matter can change</p><p class=\"qp-author\">Test Author</p><p class=\"qp-date\">2026-01-10</p></header>\n<nav class=\"qp-toc\"><h1 class=\"qp-toc-title\">Sommario</h1><ul><li class=\"qp-toc-l1\"><a href=\"#one\"><span class=\"qp-secnum\">1)</span><span class=\"qp-toc-text\">One</span></a></li><li class=\"qp-toc-l2\"><a href=\"#one-point-one\"><span class=\"qp-secnum\">1-1)</span><span class=\"qp-toc-text\">One point one</span></a></li><li class=\"qp-toc-l3\"><a href=\"#deep\"><span class=\"qp-toc-text\">Deep</span></a></li><li class=\"qp-toc-l1\"><a href=\"#two\"><span class=\"qp-secnum\">2)</span><span class=\"qp-toc-text\">Two</span></a></li></ul></nav>\n<div class=\"qp-page-break\"></div><h1 id=\"one\" data-line=\"31\"><span class=\"qp-secnum\">1)</span> One</h1>\n<h2 id=\"one-point-one\" data-line=\"33\"><span class=\"qp-secnum\">1-1)</span> One point one</h2>\n<h3 id=\"deep\" data-line=\"35\">Deep</h3>\n<h1 id=\"two\" data-line=\"37\"><span class=\"qp-secnum\">2)</span> Two</h1>\n</main>",
+  "coverHtml": "",
+  "watermark": "",
+  "layout": {
+   "name": "Corporate",
+   "description": "Copertina, logo e tabella informazioni in intestazione, indice, sezioni numerate.",
+   "page": {
+    "size": "A5",
+    "orientation": "landscape",
+    "margin": {
+     "top": "30mm",
+     "right": "15mm",
+     "bottom": "20mm",
+     "left": "12mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": true,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": false,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": true,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": true,
+    "depth": 3,
+    "title": "Sommario",
+    "newPage": true,
+    "pageNumbers": false
+   },
+   "headings": "auto",
+   "numberSections": true,
+   "numberDepth": 2,
+   "numberSeparator": "-",
+   "numberSuffix": ")",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}{{#if version}} - {{version}}{{/if}}",
+   "header": {
+    "enabled": true,
+    "left": "{{title}}",
+    "center": "",
+    "right": "{{author}}",
+    "html": "",
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "8.5pt",
+    "color": "#111111",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": false,
+    "left": "",
+    "center": "",
+    "right": "{{footer | title}} – {{page}}",
+    "html": "",
+    "fontFamily": "Karla, sans-serif",
+    "fontSize": "8pt",
+    "color": "#1d1d1f",
+    "line": false,
+    "style": ""
+   },
+   "variables": {
+    "company": "La tua azienda S.r.l.",
+    "address": "Via Esempio 1, 00000 Città\nP. IVA 00000000000",
+    "label_title": "Titolo",
+    "label_version": "Versione",
+    "label_date": "Data",
+    "label_attachment": "Allegato",
+    "label_author": "Autore"
+   },
+   "assets": {
+    "logo": "logo.svg"
+   },
+   "i18n": {
+    "it": {
+     "description": "Copertina, logo e tabella informazioni in intestazione, indice, sezioni numerate.",
+     "variables": {
+      "company": "La tua azienda S.r.l.",
+      "address": "Via Esempio 1, 00000 Città\nP. IVA 00000000000",
+      "label_title": "Titolo",
+      "label_version": "Versione",
+      "label_date": "Data",
+      "label_attachment": "Allegato",
+      "label_author": "Autore"
+     }
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 148,
+   "margin": {
+    "top": 30,
+    "right": 15,
+    "bottom": 20,
+    "left": 12
+   }
+  }
+ },
+ "header": "<style>\n  .qp-header { box-sizing: border-box; width: 100%; height: 30mm; margin: 0; padding: 0 15mm 8mm 12mm;\n          display: flex; flex-direction: column; justify-content: flex-end;\n          font-family: Inter, sans-serif, \"Helvetica Neue\", Helvetica, Arial; font-size: 8.5pt;\n          color: #111111; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  .qp-header * { box-sizing: border-box; }\n  .qp-header-row { display: flex; align-items: flex-end; gap: 4mm; padding-bottom: 0;  }\n  .qp-header-l, .qp-header-c, .qp-header-r { flex: 1 1 0; min-width: 0; }\n  .qp-header-c { text-align: center; } .qp-header-r { text-align: right; }\n  .qp-header img { max-height: 18mm; vertical-align: bottom; }\n</style><div class=\"qp-header\" style=\"\"><div class=\"qp-header-row\"><div class=\"qp-header-l\">Overrides</div><div class=\"qp-header-c\"></div><div class=\"qp-header-r\">Test Author</div></div></div>",
+ "footer": "<span></span>",
+ "toc": [
+  "One",
+  "One point one",
+  "Deep",
+  "Two"
+ ],
+ "title": "Overrides",
+ "error": null,
+ "cover": {
+  "html": "<div class=\"qp-cover\"><div class=\"cv\">\n  <div class=\"cv-logo\"><img class=\"qp-logo\" src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MjAiIGhlaWdodD0iMTEwIiB2aWV3Qm94PSIwIDAgNDIwIDExMCI+CiAgPHJlY3QgeD0iNCIgeT0iMTMiIHdpZHRoPSI4NCIgaGVpZ2h0PSI4NCIgcng9IjE4IiBmaWxsPSIjMWY0ZThjIi8+CiAgPHBhdGggZD0iTTI4IDcwVjQwbDE4IDE4IDE4LTE4djMwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHRleHQgeD0iMTA4IiB5PSI3MCIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjJhM2MiPllPVVIgTE9HTzwvdGV4dD4KPC9zdmc+Cg==\" alt=\"\"></div>\n  <div class=\"cv-title\">Overrides</div>\n  <div class=\"cv-subtitle\">Every layout key the front matter can change</div>\n  \n  <div class=\"cv-meta\">2026-01-10</div>\n  <div class=\"cv-address\"><strong>La tua azienda S.r.l.</strong>\nVia Esempio 1, 00000 Città\nP. IVA 00000000000</div>\n</div>\n</div>",
+  "coverHtml": null,
+  "watermark": null,
+  "layout": {
+   "name": "Corporate",
+   "description": "Copertina, logo e tabella informazioni in intestazione, indice, sezioni numerate.",
+   "page": {
+    "size": "A5",
+    "orientation": "landscape",
+    "margin": {
+     "top": "30mm",
+     "right": "15mm",
+     "bottom": "20mm",
+     "left": "12mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": true,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": false,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": true,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": true,
+    "depth": 3,
+    "title": "Sommario",
+    "newPage": true,
+    "pageNumbers": false
+   },
+   "headings": "auto",
+   "numberSections": true,
+   "numberDepth": 2,
+   "numberSeparator": "-",
+   "numberSuffix": ")",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}{{#if version}} - {{version}}{{/if}}",
+   "header": {
+    "enabled": true,
+    "left": "{{title}}",
+    "center": "",
+    "right": "{{author}}",
+    "html": "",
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "8.5pt",
+    "color": "#111111",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": false,
+    "left": "",
+    "center": "",
+    "right": "{{footer | title}} – {{page}}",
+    "html": "",
+    "fontFamily": "Karla, sans-serif",
+    "fontSize": "8pt",
+    "color": "#1d1d1f",
+    "line": false,
+    "style": ""
+   },
+   "variables": {
+    "company": "La tua azienda S.r.l.",
+    "address": "Via Esempio 1, 00000 Città\nP. IVA 00000000000",
+    "label_title": "Titolo",
+    "label_version": "Versione",
+    "label_date": "Data",
+    "label_attachment": "Allegato",
+    "label_author": "Autore"
+   },
+   "assets": {
+    "logo": "logo.svg"
+   },
+   "i18n": {
+    "it": {
+     "description": "Copertina, logo e tabella informazioni in intestazione, indice, sezioni numerate.",
+     "variables": {
+      "company": "La tua azienda S.r.l.",
+      "address": "Via Esempio 1, 00000 Città\nP. IVA 00000000000",
+      "label_title": "Titolo",
+      "label_version": "Versione",
+      "label_date": "Data",
+      "label_attachment": "Allegato",
+      "label_author": "Autore"
+     }
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 148,
+   "margin": {
+    "top": 30,
+    "right": 15,
+    "bottom": 20,
+    "left": 12
+   }
+  }
+ },
+ "fileName": "2026-01-15 Overrides"
+}

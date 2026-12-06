@@ -1,7 +1,7 @@
 {
   "name": "mdquillpress",
   "productName": "mdQuillPress",
-  "version": "1.2.1",
+  "version": "2.0.0",
   "description": "Markdown editor with live preview and PDF export through customizable templates (header, footer, cover, watermark).",
   "license": "GPL-3.0-or-later",
   "author": "Riccardo Gimelli",
@@ -26,7 +26,13 @@
     "dev-name": "node scripts/dev-app-name.mjs",
     "postinstall": "node scripts/dev-app-name.mjs",
     "prestart": "node scripts/dev-app-name.mjs",
-    "dist:linux": "node scripts/build.mjs && node scripts/notices.mjs && electron-builder --linux"
+    "dist:linux": "node scripts/build.mjs && node scripts/notices.mjs && electron-builder --linux",
+    "fetch-git": "node scripts/fetch-git.mjs",
+    "dist:mac:git": "node scripts/build.mjs && node scripts/notices.mjs && node scripts/fetch-git.mjs darwin arm64 x64 && electron-builder --mac -c electron-builder.with-git.yml",
+    "dist:win:git": "node scripts/build.mjs && node scripts/notices.mjs && node scripts/fetch-git.mjs win32 x64 arm64 && electron-builder --win -c electron-builder.with-git.yml",
+    "dist:linux:git": "node scripts/build.mjs && node scripts/notices.mjs && node scripts/fetch-git.mjs linux x64 && electron-builder --linux -c electron-builder.with-git.yml",
+    "test": "node --test test/*.test.mjs",
+    "test:update-golden": "node -e \"process.env.UPDATE_GOLDEN='1';require('node:child_process').execFileSync(process.execPath,['--test','test/golden.test.mjs'],{stdio:'inherit'})\""
   },
   "devDependencies": {
     "@codemirror/autocomplete": "^6.20.4",

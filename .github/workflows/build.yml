@@ -1,4 +1,4 @@
-# Builds mdQuillPress for macOS, Windows and Linux.
+# Builds mdQuillPress for macOS, Windows and Linux, without and with git included.
 # - Every push to main and every pull request: packages are kept as workflow artifacts
 #   (Actions tab › run › Artifacts).
 # - A tag "vX.Y.Z": the packages are also attached to a GitHub Release.
@@ -35,7 +35,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run ${{ matrix.script }} -- --publish never
+      - run: npm run ${{ matrix.script }}:git -- --publish never   # the same packages with git included
       - uses: actions/upload-artifact@v4
         with:
           name: mdQuillPress-${{ matrix.name }}

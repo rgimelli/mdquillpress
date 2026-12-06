@@ -2,6 +2,8 @@
 appId: io.github.rgimelli.mdquillpress
 productName: mdQuillPress
 copyright: Copyright © 2026 Riccardo Gimelli and contributors
+# Electron's own interface strings: only the languages of the app (the others weigh ~40 MB unpacked)
+electronLanguages: [en, it]
 directories:
   output: release
   buildResources: build
@@ -46,6 +48,8 @@ win:
     - target: portable
       arch: [x64]
 nsis:
+  # one installer per architecture, not also one with both inside (twice the size)
+  buildUniversalInstaller: false
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true

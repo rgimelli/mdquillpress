@@ -29,12 +29,15 @@ const mdHighlight = HighlightStyle.define([
   { tag: tags.invalid, class: 'cm-invalid' },
 ]);
 
-export function createEditor(parent, { doc, onChange, onSelection, onScroll, onDropFiles, settings, readOnly, keys }) {
+export function createEditor(parent, { doc, onChange, onSelection, onScroll, onDropFiles, onPasteImages, settings, readOnly, keys }) {
   const wrap = new Compartment();
   const numbers = new Compartment();
   const ro = new Compartment();
   const fontSize = new Compartment();
   const fontTheme = (px) => EditorView.theme({ '&': { fontSize: `${px}px` } });
+  // CodeMirror's own light/dark rules (search panel, buttons, tooltips) follow the app theme
+  const dark = new Compartment();
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   const view = new EditorView({
     parent,
@@ -54,6 +57,7 @@ export function createEditor(parent, { doc, onChange, onSelection, onScroll, onD
         wrap.of(settings.wrap ? EditorView.lineWrapping : []),
         ro.of(EditorState.readOnly.of(!!readOnly)),
         fontSize.of(fontTheme(settings.fontSize || 14)),
+        dark.of(EditorView.darkTheme.of(darkQuery.matches)),
         EditorView.contentAttributes.of({ spellcheck: 'true', autocorrect: 'off', autocapitalize: 'off' }),
         EditorView.updateListener.of((u) => {
           if (u.docChanged) onChange?.(u);
@@ -68,10 +72,23 @@ export function createEditor(parent, { doc, onChange, onSelection, onScroll, onD
             onDropFiles?.([...e.dataTransfer.files], pos);
             return true;
           },
+          // an image in the clipboard (a screenshot, an image copied from a page or a file copied
+          // in the file manager); text with an image beside it (Word, a web page) pastes as text
+          paste: (e) => {
+            const cd = e.clipboardData;
+            if (!onPasteImages || !cd || view.state.readOnly) return false;
+            const images = [...cd.files].filter((f) => f.type.startsWith('image/'));
+            if (!images.length || cd.getData('text/plain').trim()) return false;
+            e.preventDefault();
+            onPasteImages(images, view.state.selection.main);
+            return true;
+          },
         }),
       ],
     }),
   });
+
+  darkQuery.addEventListener('change', (e) => view.dispatch({ effects: dark.reconfigure(EditorView.darkTheme.of(e.matches)) }));
 
   return {
     view,

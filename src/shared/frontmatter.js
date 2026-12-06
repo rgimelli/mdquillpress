@@ -42,3 +42,27 @@ export function metaText(v) {
   if (typeof v === 'object') return '';
   return String(v);
 }
+
+/**
+ * `text` with the top-level front matter key set to `value` (a plain scalar, quoted when YAML
+ * needs it): the key's line is replaced, or added at the end of the block, or a block is added.
+ */
+export function setFrontMatterKey(text, key, value) {
+  const v = /^[\w.\-/ ]+$/.test(value) && !/^\s|\s$/.test(value) ? value : JSON.stringify(String(value));
+  const line = `${key}: ${v}`;
+  const bom = text.startsWith('﻿') ? '﻿' : '';
+  const src = text.slice(bom.length);
+  const m = src.match(/^(---[ \t]*(\r?\n))([\s\S]*?)(\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$))/);
+  if (!m) return `${bom}---\n${line}\n---\n${src}`;
+  const [whole, open, nl, body, close] = m;
+  const lines = body === '' ? [] : body.split(/\r?\n/);
+  const re = new RegExp(`^${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*:`);
+  const i = lines.findIndex((l) => re.test(l));
+  if (i >= 0) {
+    // the lines of a multi-line value (indented) go with the key
+    let j = i + 1;
+    while (j < lines.length && /^\s+\S/.test(lines[j])) j++;
+    lines.splice(i, j - i, line);
+  } else lines.push(line);
+  return `${bom}${open}${lines.join(nl)}${close}${src.slice(whole.length)}`;
+}

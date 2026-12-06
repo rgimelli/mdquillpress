@@ -3,7 +3,7 @@ import { Menu } from 'electron';
 import path from 'node:path';
 import { LANGUAGES } from '../shared/i18n.js';
 
-export function buildMenu({ t, isMac, recent, settings, templates, actions }) {
+export function buildMenu({ t, isMac, recent, recentProjects = [], settings, templates, actions }) {
   const send = (cmd, arg) => () => actions.send(cmd, arg);
   const item = (label, accelerator, click, extra = {}) => ({ label, accelerator, click, ...extra });
 
@@ -12,13 +12,18 @@ export function buildMenu({ t, isMac, recent, settings, templates, actions }) {
     ...(recent.length ? [{ type: 'separator' }] : []),
     { label: t('menu.clearRecent'), enabled: recent.length > 0, click: actions.clearRecent },
   ];
+  const recentProjectsMenu = [
+    ...recentProjects.map((p) => ({ label: path.basename(p), sublabel: p, toolTip: p, click: () => actions.openProject(p) })),
+    ...(recentProjects.length ? [{ type: 'separator' }] : []),
+    { label: t('menu.clearRecent'), enabled: recentProjects.length > 0, click: actions.clearRecentProjects },
+  ];
 
   const template = [
     ...(isMac ? [{
       role: 'appMenu',
       label: 'mdQuillPress',
       submenu: [
-        { role: 'about', label: t('menu.about') },
+        item(t('menu.about'), undefined, actions.about),
         { type: 'separator' },
         item(t('menu.settings'), 'Cmd+,', send('settings')),
         { type: 'separator' },
@@ -32,12 +37,14 @@ export function buildMenu({ t, isMac, recent, settings, templates, actions }) {
       label: t('menu.file'),
       submenu: [
         item(t('menu.new'), 'CmdOrCtrl+N', actions.newDoc),
+        item(t('menu.newFromTemplate'), 'Shift+CmdOrCtrl+N', actions.newFromTemplate),
         item(t('menu.open'), 'CmdOrCtrl+O', actions.open),
         { label: t('menu.openRecent'), submenu: recentMenu },
         { label: t('menu.samples'), submenu: [item(t('menu.sampleGuide'), undefined, actions.guide)] },
         { type: 'separator' },
         item(t('menu.save'), 'CmdOrCtrl+S', send('save')),
         item(t('menu.saveAs'), 'Shift+CmdOrCtrl+S', send('saveAs')),
+        item(t('menu.saveAsTemplate'), undefined, actions.saveAsTemplate),
         { type: 'separator' },
         item(t('menu.exportPdf'), 'CmdOrCtrl+E', send('exportPdf')),
         item(t('menu.printPreview'), 'CmdOrCtrl+P', send('pdfPreview')),
@@ -49,6 +56,19 @@ export function buildMenu({ t, isMac, recent, settings, templates, actions }) {
         ...(isMac ? [] : [item(t('menu.settings'), 'Ctrl+,', send('settings')), { type: 'separator' }]),
         { role: 'close', label: t('menu.close') },
         ...(isMac ? [] : [{ role: 'quit', label: t('menu.quit') }]),
+      ],
+    },
+    {
+      label: t('menu.project'),
+      submenu: [
+        item(t('menu.projectsHome'), 'Shift+CmdOrCtrl+H', actions.home),
+        { type: 'separator' },
+        item(t('menu.newProject'), undefined, actions.newProject),
+        item(t('menu.openProject'), 'Alt+Shift+CmdOrCtrl+O', () => actions.openProject()),
+        { label: t('menu.recentProjects'), submenu: recentProjectsMenu },
+        item(t('menu.cloneProject'), undefined, actions.cloneProject),
+        { type: 'separator' },
+        item(t('menu.sampleProject'), undefined, actions.exampleProject),
       ],
     },
     {
@@ -121,7 +141,9 @@ export function buildMenu({ t, isMac, recent, settings, templates, actions }) {
     {
       label: t('menu.templates'),
       submenu: [
-        ...templates.map((tp) => item(tp.name, undefined, send('template', tp.id))),
+        item(t('menu.choosePrintTemplate'), undefined, send('choosePrintTemplate')),
+        item(t('menu.newFromTemplate'), undefined, actions.newFromTemplate),
+        item(t('menu.saveAsTemplate'), undefined, actions.saveAsTemplate),
         { type: 'separator' },
         item(t('menu.manageTemplates'), undefined, actions.manageTemplates),
         item(t('menu.openTemplatesFolder'), undefined, actions.openTemplatesFolder),

@@ -1,0 +1,289 @@
+{
+ "preview": {
+  "html": "<main class=\"qp-document\"><header class=\"qp-titleblock\" data-line=\"0\"><h1 class=\"qp-title\">Overrides</h1><p class=\"qp-subtitle\">Every layout key the front matter can change</p><p class=\"qp-author\">Test Author</p><p class=\"qp-date\">2026-01-10</p></header>\n<nav class=\"qp-toc\"><h1 class=\"qp-toc-title\">Sommario</h1><ul><li class=\"qp-toc-l1\"><a href=\"#one\"><span class=\"qp-secnum\">1)</span><span class=\"qp-toc-text\">One</span></a></li><li class=\"qp-toc-l2\"><a href=\"#one-point-one\"><span class=\"qp-secnum\">1-1)</span><span class=\"qp-toc-text\">One point one</span></a></li><li class=\"qp-toc-l3\"><a href=\"#deep\"><span class=\"qp-toc-text\">Deep</span></a></li><li class=\"qp-toc-l1\"><a href=\"#two\"><span class=\"qp-secnum\">2)</span><span class=\"qp-toc-text\">Two</span></a></li></ul></nav>\n<div class=\"qp-page-break\"></div><h1 id=\"one\" data-line=\"31\"><span class=\"qp-secnum\">1)</span> One</h1>\n<h2 id=\"one-point-one\" data-line=\"33\"><span class=\"qp-secnum\">1-1)</span> One point one</h2>\n<h3 id=\"deep\" data-line=\"35\">Deep</h3>\n<h1 id=\"two\" data-line=\"37\"><span class=\"qp-secnum\">2)</span> Two</h1>\n</main>",
+  "coverHtml": "",
+  "watermark": "",
+  "layout": {
+   "name": "Classic",
+   "description": "Impaginazione con grazie in stile libro, titolo centrato, numero di pagina in basso.",
+   "page": {
+    "size": "A5",
+    "orientation": "landscape",
+    "margin": {
+     "top": "30mm",
+     "right": "24mm",
+     "bottom": "26mm",
+     "left": "12mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": true,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": false,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": false,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": true,
+    "depth": 3,
+    "title": "Sommario",
+    "newPage": true,
+    "pageNumbers": false
+   },
+   "headings": "auto",
+   "numberSections": true,
+   "numberDepth": 2,
+   "numberSeparator": "-",
+   "numberSuffix": ")",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}",
+   "header": {
+    "enabled": true,
+    "left": "{{title}}",
+    "center": "<i>{{title}}</i>",
+    "right": "{{author}}",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "8.5pt",
+    "color": "#6b6b6b",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": false,
+    "left": "",
+    "center": "— {{page}} —",
+    "right": "",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "9pt",
+    "color": "#444444",
+    "line": false,
+    "style": ""
+   },
+   "variables": {},
+   "assets": {},
+   "i18n": {
+    "it": {
+     "description": "Impaginazione con grazie in stile libro, titolo centrato, numero di pagina in basso."
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 148,
+   "margin": {
+    "top": 30,
+    "right": 24,
+    "bottom": 26,
+    "left": 12
+   }
+  }
+ },
+ "body": {
+  "html": "<main class=\"qp-document\"><header class=\"qp-titleblock\" data-line=\"0\"><h1 class=\"qp-title\">Overrides</h1><p class=\"qp-subtitle\">Every layout key the front matter can change</p><p class=\"qp-author\">Test Author</p><p class=\"qp-date\">2026-01-10</p></header>\n<nav class=\"qp-toc\"><h1 class=\"qp-toc-title\">Sommario</h1><ul><li class=\"qp-toc-l1\"><a href=\"#one\"><span class=\"qp-secnum\">1)</span><span class=\"qp-toc-text\">One</span></a></li><li class=\"qp-toc-l2\"><a href=\"#one-point-one\"><span class=\"qp-secnum\">1-1)</span><span class=\"qp-toc-text\">One point one</span></a></li><li class=\"qp-toc-l3\"><a href=\"#deep\"><span class=\"qp-toc-text\">Deep</span></a></li><li class=\"qp-toc-l1\"><a href=\"#two\"><span class=\"qp-secnum\">2)</span><span class=\"qp-toc-text\">Two</span></a></li></ul></nav>\n<div class=\"qp-page-break\"></div><h1 id=\"one\" data-line=\"31\"><span class=\"qp-secnum\">1)</span> One</h1>\n<h2 id=\"one-point-one\" data-line=\"33\"><span class=\"qp-secnum\">1-1)</span> One point one</h2>\n<h3 id=\"deep\" data-line=\"35\">Deep</h3>\n<h1 id=\"two\" data-line=\"37\"><span class=\"qp-secnum\">2)</span> Two</h1>\n</main>",
+  "coverHtml": "",
+  "watermark": "",
+  "layout": {
+   "name": "Classic",
+   "description": "Impaginazione con grazie in stile libro, titolo centrato, numero di pagina in basso.",
+   "page": {
+    "size": "A5",
+    "orientation": "landscape",
+    "margin": {
+     "top": "30mm",
+     "right": "24mm",
+     "bottom": "26mm",
+     "left": "12mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": true,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": false,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": false,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": true,
+    "depth": 3,
+    "title": "Sommario",
+    "newPage": true,
+    "pageNumbers": false
+   },
+   "headings": "auto",
+   "numberSections": true,
+   "numberDepth": 2,
+   "numberSeparator": "-",
+   "numberSuffix": ")",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}",
+   "header": {
+    "enabled": true,
+    "left": "{{title}}",
+    "center": "<i>{{title}}</i>",
+    "right": "{{author}}",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "8.5pt",
+    "color": "#6b6b6b",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": false,
+    "left": "",
+    "center": "— {{page}} —",
+    "right": "",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "9pt",
+    "color": "#444444",
+    "line": false,
+    "style": ""
+   },
+   "variables": {},
+   "assets": {},
+   "i18n": {
+    "it": {
+     "description": "Impaginazione con grazie in stile libro, titolo centrato, numero di pagina in basso."
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 148,
+   "margin": {
+    "top": 30,
+    "right": 24,
+    "bottom": 26,
+    "left": 12
+   }
+  }
+ },
+ "header": "<style>\n  .qp-header { box-sizing: border-box; width: 100%; height: 30mm; margin: 0; padding: 0 24mm 8mm 12mm;\n          display: flex; flex-direction: column; justify-content: flex-end;\n          font-family: \"Source Serif 4\", Georgia, serif, \"Helvetica Neue\", Helvetica, Arial; font-size: 8.5pt;\n          color: #6b6b6b; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n  .qp-header * { box-sizing: border-box; }\n  .qp-header-row { display: flex; align-items: flex-end; gap: 4mm; padding-bottom: 0;  }\n  .qp-header-l, .qp-header-c, .qp-header-r { flex: 1 1 0; min-width: 0; }\n  .qp-header-c { text-align: center; } .qp-header-r { text-align: right; }\n  .qp-header img { max-height: 18mm; vertical-align: bottom; }\n</style><div class=\"qp-header\" style=\"\"><div class=\"qp-header-row\"><div class=\"qp-header-l\">Overrides</div><div class=\"qp-header-c\"><i>Overrides</i></div><div class=\"qp-header-r\">Test Author</div></div></div>",
+ "footer": "<span></span>",
+ "toc": [
+  "One",
+  "One point one",
+  "Deep",
+  "Two"
+ ],
+ "title": "Overrides",
+ "error": null,
+ "cover": {
+  "html": "<div class=\"qp-cover\"></div>",
+  "coverHtml": null,
+  "watermark": null,
+  "layout": {
+   "name": "Classic",
+   "description": "Impaginazione con grazie in stile libro, titolo centrato, numero di pagina in basso.",
+   "page": {
+    "size": "A5",
+    "orientation": "landscape",
+    "margin": {
+     "top": "30mm",
+     "right": "24mm",
+     "bottom": "26mm",
+     "left": "12mm"
+    }
+   },
+   "style": "style.css",
+   "titleBlock": true,
+   "sections": [
+    "cover",
+    "revisions",
+    "toc",
+    "document"
+   ],
+   "cover": {
+    "enabled": false,
+    "html": "cover.html"
+   },
+   "revisions": {
+    "enabled": false,
+    "html": "",
+    "title": "",
+    "newPage": true
+   },
+   "toc": {
+    "enabled": true,
+    "depth": 3,
+    "title": "Sommario",
+    "newPage": true,
+    "pageNumbers": false
+   },
+   "headings": "auto",
+   "numberSections": true,
+   "numberDepth": 2,
+   "numberSeparator": "-",
+   "numberSuffix": ")",
+   "watermark": "{{watermark}}",
+   "fileName": "{{filestem}}",
+   "header": {
+    "enabled": true,
+    "left": "{{title}}",
+    "center": "<i>{{title}}</i>",
+    "right": "{{author}}",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "8.5pt",
+    "color": "#6b6b6b",
+    "line": false,
+    "style": ""
+   },
+   "footer": {
+    "enabled": false,
+    "left": "",
+    "center": "— {{page}} —",
+    "right": "",
+    "html": "",
+    "fontFamily": "\"Source Serif 4\", Georgia, serif",
+    "fontSize": "9pt",
+    "color": "#444444",
+    "line": false,
+    "style": ""
+   },
+   "variables": {},
+   "assets": {},
+   "i18n": {
+    "it": {
+     "description": "Impaginazione con grazie in stile libro, titolo centrato, numero di pagina in basso."
+    }
+   }
+  },
+  "page": {
+   "width": 210,
+   "height": 148,
+   "margin": {
+    "top": 30,
+    "right": 24,
+    "bottom": 26,
+    "left": 12
+   }
+  }
+ },
+ "fileName": "2026-01-15 Overrides"
+}

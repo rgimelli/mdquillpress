@@ -98,6 +98,7 @@ watermark: Confidential
 template: corporate
 toc: true                      # table of contents (toc-depth, toc-title)
 cover: false                   # cover page on/off, when the template has one
+revisions: true                # revision history page on/off
 number-sections: true
 number-depth: 2                # "#" → 1, "##" → 1.1
 number-suffix: "."             # 1.1.
@@ -110,6 +111,28 @@ footer: false                  # or remove it
 ---
 ```
 
+## Sections and revision history
+
+A template arranges the parts of the PDF: cover page (always first), revision history page,
+contents and text. Change the order in **Templates › Manage Templates…**, under **Sections**.
+
+The revision history page lists the document data and its versions, newest first. It appears
+when the template switches it on and the document has some data for it: a version (also a plain
+`version:`), a code, a status, an owner or approver, or a history:
+
+```yaml
+code: GUIDE-001
+status: Approved
+owner: Documentation           # a name or a role
+approver: Product
+cartiglio:
+  version: "1.1"
+  date: 2026-12-03
+  history:
+    - { version: "1.1", date: 2026-12-03, status: Approved, note: Sections }
+    - { version: "1.0", date: 2026-12-02, status: Approved, note: First edition }
+```
+
 ## Placeholders
 
 Header, footer, cover page and watermark are small templates with placeholders:
@@ -120,6 +143,7 @@ Header, footer, cover page and watermark are small templates with placeholders:
 | `{{page}}`, `{{pages}}` | page number and total (header and footer) |
 | `{{today}}`, `{{isodate}}`, `{{filename}}`, `{{filestem}}` | today's date, file name |
 | `{{logo}}` | the template's logo image |
+| `{{cartiglio.version}}`, `{{doc.code}}` | a field of a mapping |
 | `{{version \| date}}` | the first non-empty value |
 | `{{version ? "Version" : "Date"}}` | a condition |
 | `{{#if author}}…{{else}}…{{/if}}` | a conditional block |
@@ -127,3 +151,44 @@ Header, footer, cover page and watermark are small templates with placeholders:
 ## Page breaks
 
 A paragraph with only `\newpage` (or `\pagebreak`) starts a new page in the PDF.
+
+# Projects
+
+A **project** is a folder of documents that share their data: author, approver, template, PDF
+name and your own fields are written once for the project or for a folder, and every document
+inherits them. **Project › Example Project…** copies an example to try.
+
+## Creating and opening
+
+**Project › New Project…** turns a folder into a project, **Project › Open Project…** opens one. A
+document of a project shows the project name in the file bar: a click opens the project window,
+with a home page, the folders, a table of every document and a search field (⌘F / Ctrl+F).
+
+The project's data live in the hidden folder `.mdquill/` next to the documents, in plain YAML
+files that git can track: `project.yml`, one `folder.yml` per folder and one file per document
+under `meta/`. The Markdown files are not touched.
+
+## Values, from the project to the document
+
+Values are read from the project, then from each folder down to the document's, then from the
+document's own metadata; the **front matter of the file always wins**. In **Format › Front
+Matter…** a document of a project shows its metadata: grey values are inherited and say where
+from; front matter keys are shown locked. **Move to the project** moves the front matter of the
+file into the project, and the PDF stays the same.
+
+**Project Settings** and **Folder Metadata** (project window) set the values below them;
+**Project Settings** also defines your own fields (text, list or date), usable as `{{key}}` in
+templates.
+
+## Document codes
+
+Each document can have a code (`doc.code`, e.g. `PRC-004`), proposed from the start of its file
+name. A code is used by one document only; when the code and the file name differ, renaming is
+offered. **New Document** proposes the next free code of the folder.
+
+## Files and folders
+
+In the project window, **New Document** and **New Folder** work in the folder shown; right click
+a document or a folder to rename or move it. Their data follow them, and a document open in a
+window keeps working. A file moved outside the app is found again when its content has not
+changed meanwhile; otherwise the home page lists its data as orphaned.

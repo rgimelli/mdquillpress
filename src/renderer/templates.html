@@ -7,29 +7,35 @@
   <link rel="stylesheet" href="../fonts/fonts.css">
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="templates.css">
+  <link rel="stylesheet" href="template-picker.css">
 </head>
 <body class="tpl-manager">
   <div id="tm">
     <aside id="tm-list">
+      <div class="tm-tabs" role="tablist"><button role="tab" data-tab="print" data-i18n="tpl.tabPrint"></button><button role="tab" data-tab="documents" data-i18n="tpl.tabDocuments"></button></div>
       <div id="tm-items"></div>
       <div class="tm-list-actions">
         <button id="tm-new" class="primary">+ <span data-i18n="tpl.new"></span></button>
-        <button id="tm-import" data-i18n="tpl.import"></button>
+        <button id="tm-new-project" hidden>+ <span data-i18n="tpl.newInProject"></span></button>
+        <button id="tm-import" data-i18n="tpl.importFile"></button>
+        <button id="tm-libraries" data-i18n="lib.title"></button>
       </div>
     </aside>
+    <main id="td-detail" hidden></main>
     <main id="tm-detail">
       <div class="tm-head">
         <h2 id="tm-name"></h2>
         <span class="spacer"></span>
         <button id="tm-try" data-i18n="tpl.test"></button>
-        <button id="tm-default-preview"></button>
-        <button id="tm-default-export"></button>
+        <button id="tm-default"></button>
         <button id="tm-duplicate" data-i18n="tpl.duplicate"></button>
+        <button id="tm-copy-project" data-i18n="tpl.copyToProject" hidden></button>
         <button id="tm-reveal" data-i18n="tpl.reveal"></button>
         <button id="tm-delete" data-i18n="tpl.delete"></button>
         <button id="tm-save" class="primary" data-i18n="tpl.save"></button>
       </div>
       <p id="tm-readonly" class="notice" data-i18n="tpl.readonly"></p>
+      <p id="tm-scope-note" class="notice" hidden></p>
       <form id="tm-form" autocomplete="off"></form>
       <p id="tm-empty" class="notice" style="display:none"></p>
     </main>

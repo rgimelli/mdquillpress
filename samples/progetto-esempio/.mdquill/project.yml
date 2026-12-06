@@ -1,0 +1,20 @@
+name: Sistema qualità (esempio)
+description: 'Progetto d’esempio di mdQuillPress: procedure, istruzioni e moduli con metadati ereditati da progetto e cartelle.'
+version-scheme: major.minor
+defaults:
+  doc:
+    approver: Direzione
+    owner: Responsabile Qualità
+  author: Ufficio Qualità
+  lang: it
+  template: corporate
+  toc: true
+  pdf-name: '{{doc.code}} - {{title}}'
+fields:
+  - key: reparto
+    label: Reparto
+    type: select
+    options:
+      - Acquisti
+      - Produzione
+      - Qualità

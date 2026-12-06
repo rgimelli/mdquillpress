@@ -1,0 +1,15 @@
+/* Path of a document or folder beside its name (path-chip.js): editor bar and project header */
+.path-chip { display: inline-flex; align-items: center; min-width: 0; max-width: 340px; flex: 0 1 auto; border-radius: 6px; -webkit-app-region: no-drag; }
+.path-chip[hidden] { display: none; }
+.path-chip button { border: 0; background: none; color: var(--fg2); cursor: pointer; font: inherit; height: 24px; }
+.path-chip .pc-text { min-width: 0; padding: 0 6px; border-radius: 6px 0 0 6px; font-size: 12px; display: flex; align-items: center; }
+.path-chip .pc-text span { direction: rtl; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+  font-family: var(--mono, ui-monospace, Menlo, monospace); font-size: 11.5px; }
+.path-chip .pc-reveal { flex: none; width: 24px; display: grid; place-items: center; border-radius: 0 6px 6px 0; }
+.path-chip .pc-reveal svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.path-chip:hover { background: var(--bg3); }
+.path-chip button:hover { color: var(--fg); }
+.path-chip .pc-reveal:hover { color: var(--accent); }
+.path-chip button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.path-chip.copied .pc-text { color: var(--accent); }
+.path-chip.copied .pc-text span { font-family: inherit; direction: ltr; }

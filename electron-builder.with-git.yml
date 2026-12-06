@@ -1,0 +1,17 @@
+# The "with git" packages: as electron-builder.yml, plus git in resources/git (see scripts/fetch-git.mjs).
+# The app uses the system's git when it is 2.31 or later, else this one.
+# npm run dist:mac:git, dist:win:git, dist:linux:git (each fetches git for its architectures first)
+extends: ./electron-builder.yml
+extraResources:
+  - from: build/git/${platform}-${arch}
+    to: git
+dmg:
+  artifactName: ${productName}-${version}-mac-${arch}-with-git.${ext}
+mac:
+  artifactName: ${productName}-${version}-mac-${arch}-with-git.${ext}
+nsis:
+  artifactName: ${productName}-${version}-win-${arch}-with-git-setup.${ext}
+portable:
+  artifactName: ${productName}-${version}-win-portable-with-git.${ext}
+linux:
+  artifactName: ${productName}-${version}-linux-${arch}-with-git.${ext}

@@ -1,0 +1,19 @@
+id: usznbaqu6nud
+path: Procedures/Purchasing/PRC-001 Purchasing.md
+hash: eb499849e4dab9dd07acf6e3642202b90552461d
+doc:
+  code: PRC-001
+  status: Approved
+meta:
+  title: Purchasing procedure
+  version: 2.1
+  cartiglio:
+    version: 2.1
+    date: 2026-11-20
+    history:
+      - version: 2.1
+        date: 2026-11-20
+        note: 'Approved suppliers: yearly renewal'
+      - version: 2.0
+        date: 2026-03-02
+        note: General review

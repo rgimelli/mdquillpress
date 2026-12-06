@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+  <title>mdQuillPress</title>
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="project.css">
+  <link rel="stylesheet" href="restore-dialog.css">
+  <link rel="stylesheet" href="template-picker.css">
+  <link rel="stylesheet" href="path-chip.css">
+</head>
+<body class="pm">
+  <div id="pm">
+    <aside id="pm-rail">
+      <div class="pm-drag"></div>
+      <nav class="rail-group" id="rail-nav">
+        <button class="rail-btn c-blue" data-view="home" data-tip-key="pm.home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
+        <button class="rail-btn c-amber prj" data-view="folder" data-tip-key="pm.folders"><svg viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg></button>
+        <button class="rail-btn c-green prj" data-view="table" data-tip-key="pm.table"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 10h17M3.5 14.5h17M9.5 5v14"/></svg></button>
+        <button class="rail-btn c-orange prj" data-view="history" data-tip-key="sync.title"><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 8v4.2l2.8 1.8"/></svg></button>
+        <button class="rail-btn c-violet prj" id="rail-search" data-tip-key="pm.searchTip"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+      </nav>
+      <hr class="rail-sep prj">
+      <nav class="rail-group">
+        <button class="rail-btn c-teal prj" id="rail-project" data-tip-key="pm.settings"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+        <button class="rail-btn c-slate prj" id="rail-reveal" data-tip-key="pm.revealTip"><svg viewBox="0 0 24 24"><path d="M3 7V5h6l2 2h10v12H3z"/><path d="M12 11v5M9.5 13.5L12 16l2.5-2.5"/></svg></button>
+        <button class="rail-btn c-indigo prj" id="rail-projects" data-tip-key="pm.allProjects"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg></button>
+      </nav>
+      <span class="rail-space"></span>
+      <nav class="rail-group">
+        <button class="rail-btn c-pink" id="rail-templates" data-tip-key="pm.templatesTip"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 7.5h16M4 16.5h16M8 11h8M8 13.5h5"/></svg></button>
+        <button class="rail-btn c-gray" id="rail-settings" data-tip-key="pm.settingsTip"><svg viewBox="0 0 24 24"><path d="M18.99 10.29 L21.42 10.77 L21.42 13.23 L18.99 13.71 L18.16 15.74 L19.53 17.79 L17.79 19.53 L15.74 18.16 L13.71 18.99 L13.23 21.42 L10.77 21.42 L10.29 18.99 L8.26 18.16 L6.21 19.53 L4.47 17.79 L5.84 15.74 L5.01 13.71 L2.58 13.23 L2.58 10.77 L5.01 10.29 L5.84 8.26 L4.47 6.21 L6.21 4.47 L8.26 5.84 L10.29 5.01 L10.77 2.58 L13.23 2.58 L13.71 5.01 L15.74 5.84 L17.79 4.47 L19.53 6.21 L18.16 8.26Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="rail-avatar" id="rail-profile" data-tip-key="pm.profileTip"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.5c1.3-3.3 3.6-5 6.5-5s5.2 1.7 6.5 5"/></svg></button>
+      </nav>
+    </aside>
+    <main id="pm-main">
+      <header id="pm-head">
+        <nav id="pm-crumbs"></nav>
+        <span class="spacer"></span>
+        <button id="pm-folder-meta" class="pm-head-btn tint meta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/></svg><span data-i18n="pm.meta"></span></button>
+        <button id="pm-new" class="pm-head-btn tint new" aria-haspopup="menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="pm.newBtn"></span><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <label class="pm-search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="pm-search" type="search" spellcheck="false" autocomplete="off"></label>
+      </header>
+      <section id="pm-content"></section>
+    </main>
+  </div>
+  <div id="rail-tip" role="tooltip" hidden></div>
+  <dialog id="meta-dialog">
+    <form method="dialog" id="meta-form">
+      <h2 id="meta-title"></h2>
+      <p class="fm-hint"><small id="meta-hint"></small></p>
+      <div id="meta-fields" class="fm-fields mf-fields"></div>
+      <p id="meta-error" class="fm-error"></p>
+      <div class="actions"><button value="cancel" data-i18n="dlg.cancel"></button><button value="apply" class="primary" data-i18n="mf.save"></button></div>
+    </form>
+  </dialog>
+  <dialog id="ask-dialog">
+    <form method="dialog" id="ask-form">
+      <h2 id="ask-title"></h2>
+      <div id="ask-fields"></div>
+      <p id="ask-hint" class="fm-hint"><small></small></p>
+      <p id="ask-error" class="fm-error"></p>
+      <div class="actions"><button value="cancel" data-i18n="dlg.cancel"></button><button value="apply" class="primary" id="ask-ok"></button></div>
+    </form>
+  </dialog>
+  <dialog id="sync-dialog" class="sync-dialog">
+    <h2 data-i18n="sync.rs.title"></h2>
+    <p class="fm-hint"><small data-i18n="sync.rs.intro"></small></p>
+    <div class="rs-main"><nav id="sync-files"></nav><div id="sync-body"></div></div>
+    <p id="sync-error" class="fm-error"></p>
+    <div class="actions" id="sync-actions"></div>
+  </dialog>
+  <script src="project.js"></script>
+</body>
+</html>

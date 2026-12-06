@@ -1,0 +1,19 @@
+id: 77cn3o8kw8mc
+path: Procedure/Acquisti/PRC-001 Acquisti.md
+hash: 2d1b284df0f01afeb8236e14c39d450edfd4bba8
+doc:
+  code: PRC-001
+  status: Approvato
+meta:
+  title: Procedura acquisti
+  version: 2.1
+  cartiglio:
+    version: 2.1
+    date: 2026-11-20
+    history:
+      - version: 2.1
+        date: 2026-11-20
+        note: 'Fornitori qualificati: rinnovo annuale'
+      - version: 2.0
+        date: 2026-03-02
+        note: Revisione generale

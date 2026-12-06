@@ -105,12 +105,14 @@ function inlineText(token) {
 /**
  * @param {string} source  the whole Markdown file
  * @param {object} layout  effective template layout (normalized manifest + overrides), may be partial
+ * @param {object} [resolved]  resolveMeta(source, layers): metadata already combined with the
+ *   project and folder layers; without it, the front matter alone
  * @returns {{meta, title, html, toc, headings, error, lineOffset}}
  */
-export function renderMarkdown(source, layout = {}) {
+export function renderMarkdown(source, layout = {}, resolved = null) {
   mdInstance ??= createMarkdown();
   const md = mdInstance;
-  const { meta, body, lineOffset, error } = parseFrontMatter(source);
+  const { meta, body, lineOffset, error } = resolved || parseFrontMatter(source);
   const env = { qpLineOffset: lineOffset };
   const tokens = md.parse(body, env);
 
@@ -187,4 +189,55 @@ export function titleBlockHtml(title, meta) {
   return `<header class="qp-titleblock" data-line="0"><h1 class="qp-title">${escapeHtml(title)}</h1>`
     + row('qp-subtitle', meta.subtitle) + row('qp-author', meta.author)
     + row('qp-date', meta.version || meta.date) + '</header>\n';
+}
+
+const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * Data of the revision history page ("cartiglio"), from the metadata: the `cartiglio` mapping
+ * (version, date, history) and the document fields, either in the `doc` mapping (project) or as
+ * plain keys (front matter of a lone document); a plain `version:` stands in for cartiglio.version.
+ * null when the document has no history and none of version, code, status, owner, approver.
+ */
+export function revisionsData(meta, title) {
+  const c = isMap(meta.cartiglio) ? meta.cartiglio : {};
+  const history = (Array.isArray(c.history) ? c.history : []).filter(isMap).map((h) => ({
+    version: metaText(h.version), date: metaText(h.date), status: metaText(h.status),
+    owner: metaText(h.owner), approver: metaText(h.approver), note: metaText(h.note),
+  }));
+  const version = metaText(c.version) || history[0]?.version || metaText(meta.version);
+  const doc = isMap(meta.doc) ? meta.doc : {};
+  const field = (k) => metaText(doc[k]) || metaText(meta[k]);
+  const info = { code: field('code'), title: title || '', version, status: field('status'),
+                 owner: field('owner'), approver: field('approver'), date: metaText(c.date) || history[0]?.date || '' };
+  if (!history.length && !['version', 'code', 'status', 'owner', 'approver'].some((k) => info[k])) return null;
+  return { info, history };
+}
+
+const REVISION_INFO = ['code', 'title', 'version', 'status', 'owner', 'approver', 'date'];
+const REVISION_COLUMNS = ['version', 'date', 'status', 'owner', 'approver', 'note'];
+
+/** The history table alone (also the {{revisions.table}} placeholder of a custom page). */
+export function revisionsTableHtml(data, label) {
+  if (!data?.history.length) return '';
+  const head = REVISION_COLUMNS.map((k) => `<th class="qp-rev-${k}">${escapeHtml(label(k))}</th>`).join('');
+  const rows = data.history.map((h) => `<tr>${REVISION_COLUMNS.map((k) => `<td class="qp-rev-${k}">${escapeHtml(h[k])}</td>`).join('')}</tr>`).join('');
+  return `<table class="qp-revisions-history"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/**
+ * The revision history page: a title (not a heading element, so it stays out of the PDF bookmarks
+ * and of the contents), the document data and the history table.
+ * @param {object} data revisionsData()
+ * @param {string} heading page title
+ * @param {(key: string) => string} label column and field names
+ */
+export function revisionsHtml(data, heading, label) {
+  if (!data) return '';
+  const info = REVISION_INFO.filter((k) => data.info[k])
+    .map((k) => `<tr><th>${escapeHtml(label(k))}</th><td class="qp-rev-${k}">${escapeHtml(data.info[k])}</td></tr>`).join('');
+  return `<section class="qp-revisions">`
+    + (heading ? `<div class="qp-revisions-title" role="heading" aria-level="1">${escapeHtml(heading)}</div>` : '')
+    + (info ? `<table class="qp-revisions-info"><tbody>${info}</tbody></table>` : '')
+    + revisionsTableHtml(data, label) + '</section>\n';
 }

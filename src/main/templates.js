@@ -1,105 +1,70 @@
-// Template store: built-in templates (read-only, shipped in templates/) and user templates
-// (in <userData>/templates). A template is a folder with template.json, style.css and,
-// optionally, cover.html, header.html, footer.html and image assets.
+// Print template store (Electron side): built-in templates (read-only, shipped in templates/print),
+// the user's global templates (<userData>/templates/print) and the project's templates
+// (<project>/.mdquill/templates/print). Lookup order and folder layout: template-store.js.
+// A template is a folder with template.json, style.css and, optionally, cover.html, header.html,
+// footer.html and image assets. Functions take the project root of the window that asks (or null).
 import { app, shell } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { normalizeManifest, defaultManifest, localize } from '../shared/template-model.js';
+import { defaultManifest } from '../shared/template-model.js';
+import { loadTemplateFrom, readTemplateFilesFrom } from './template-files.js';
+import { load, dump, FAILSAFE_SCHEMA } from 'js-yaml';
+import { scopeDirs, scopeMatches, listIn, findIn, uniqueIdIn, migrateUserTemplates, readManifestOf, docTemplateText } from './template-store.js';
+import { normalizeDocManifest } from '../shared/doc-template.js';
+import { packTemplate, unpackTemplate } from './template-bundle.js';
 
-const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
-               '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+const builtInRoot = () => path.join(app.getAppPath(), 'templates');
+const userRoot = () => path.join(app.getPath('userData'), 'templates');
+export const userDir = () => path.join(userRoot(), 'print');
 
-export const builtInDir = () => path.join(app.getAppPath(), 'templates');
-export const userDir = () => path.join(app.getPath('userData'), 'templates');
+// the shared libraries ({id, name, root}[]), set by main (libraries.js)
+let libraryRoots = () => [];
+export const setLibraryRoots = (fn) => { libraryRoots = fn; };
+const roots = (projectRoot) => ({ builtInRoot: builtInRoot(), userRoot: userRoot(), projectRoot, libraries: libraryRoots() });
+const dirs = (projectRoot) => scopeDirs(roots(projectRoot));
+/** Folders of the document templates, in lookup order. */
+export const docDirs = (projectRoot) => scopeDirs(roots(projectRoot), 'documents');
 
-function readDir(dir, builtIn) {
-  let names = [];
-  try { names = fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); }
-  catch { return []; }
-  const out = [];
-  for (const id of names) {
-    try {
-      const raw = JSON.parse(fs.readFileSync(path.join(dir, id, 'template.json'), 'utf8'));
-      out.push({ id, builtIn, dir: path.join(dir, id), manifest: normalizeManifest(raw) });
-    } catch { /* not a template */ }
-  }
-  return out;
+/** Moves templates saved by 1.4 and earlier into the new layout; call once at start. */
+export function migrate() {
+  try { return migrateUserTemplates(userRoot()); } catch (err) { console.error('template migration:', err); return []; }
 }
 
-export function listTemplates(lang) {
-  const user = readDir(userDir(), false);
-  const ids = new Set(user.map((t) => t.id));
-  const all = [...readDir(builtInDir(), true).filter((t) => !ids.has(t.id)), ...user];
-  return all.map(({ id, builtIn, dir, manifest }) => {
-    const m = localize(manifest, lang);
-    return { id, builtIn, dir, name: m.name, description: m.description };
-  });
+export function listTemplates(lang, projectRoot = null) {
+  return listIn(dirs(projectRoot), 'print', lang);
 }
 
-function find(id) {
-  for (const [dir, builtIn] of [[userDir(), false], [builtInDir(), true]]) {
-    const p = path.join(dir, id);
-    if (id && !id.includes('/') && !id.includes('\\') && fs.existsSync(path.join(p, 'template.json'))) return { id, dir: p, builtIn };
-  }
-  return null;
-}
-
-const readOpt = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return ''; } };
-
-function dataUri(p) {
-  const mime = MIME[path.extname(p).toLowerCase()];
-  if (!mime) return '';
-  try { return `data:${mime};base64,${fs.readFileSync(p).toString('base64')}`; } catch { return ''; }
-}
+const find = (id, projectRoot, scope = null) => findIn(dirs(projectRoot), id, 'print', scope);
 
 /** Everything a renderer needs to use the template; falls back to the first available one. */
-export function loadTemplate(id) {
-  const found = find(id) || find('modern') || find(listTemplates()[0]?.id);
+export function loadTemplate(id, projectRoot = null) {
+  const found = find(id, projectRoot) || find('modern', projectRoot) || find(listTemplates('en', projectRoot)[0]?.id, projectRoot);
   if (!found) throw new Error('No templates available');
-  const manifest = normalizeManifest(JSON.parse(fs.readFileSync(path.join(found.dir, 'template.json'), 'utf8')));
-  const assets = {};
-  for (const [name, file] of Object.entries(manifest.assets || {})) {
-    const uri = dataUri(path.join(found.dir, file));
-    if (uri) assets[name] = uri;
-  }
-  for (const k of ['header', 'footer']) {
-    if (manifest[k].html && /\.html?$/i.test(manifest[k].html.trim())) {
-      manifest[k].html = readOpt(path.join(found.dir, manifest[k].html.trim()));
-    }
-  }
-  return {
-    id: found.id, builtIn: found.builtIn, dir: found.dir,
-    cssUrl: pathToFileURL(path.join(found.dir, manifest.style || 'style.css')).href,
-    css: readOpt(path.join(found.dir, manifest.style || 'style.css')),
-    coverHtml: manifest.cover.enabled || manifest.cover.html ? readOpt(path.join(found.dir, manifest.cover.html || 'cover.html')) : '',
-    manifest, assets,
-  };
+  return loadTemplateFrom(found);
 }
 
 /** Raw files of a template, for the template editor. */
-export function readTemplateFiles(id) {
-  const f = find(id);
-  if (!f) return null;
-  const raw = JSON.parse(fs.readFileSync(path.join(f.dir, 'template.json'), 'utf8'));
-  const manifest = normalizeManifest(raw);
-  const files = { css: readOpt(path.join(f.dir, manifest.style || 'style.css')), cover: readOpt(path.join(f.dir, manifest.cover.html || 'cover.html')) };
-  for (const k of ['header', 'footer']) {
-    if (manifest[k].html && /\.html?$/i.test(manifest[k].html.trim())) {
-      manifest[k].html = readOpt(path.join(f.dir, manifest[k].html.trim()));
-    }
-  }
-  const assets = {};
-  for (const [name, file] of Object.entries(manifest.assets || {})) assets[name] = dataUri(path.join(f.dir, file));
-  return { id: f.id, builtIn: f.builtIn, dir: f.dir, manifest, files, assets };
+export function readTemplateFiles(id, projectRoot = null) {
+  const f = find(id, projectRoot);
+  return f ? readTemplateFilesFrom(f) : null;
 }
 
-function uniqueId(base) {
-  const slug = (String(base).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'template').slice(0, 40);
-  let id = slug;
-  for (let n = 2; find(id); n++) id = `${slug}-${n}`;
-  return id;
+/** Folder for a new template in `scope` ('user' or 'project'). */
+function scopeDir(scope, projectRoot) {
+  const d = dirs(projectRoot).find((x) => scopeMatches(x, scope) && scope !== 'builtin');
+  if (!d) throw new Error(`No ${scope} templates here`);
+  return d.dir;
+}
+
+const uniqueId = (base, projectRoot) => uniqueIdIn(dirs(projectRoot), base);
+
+/** The template, if it can be changed (not built-in). */
+function writable(id, projectRoot) {
+  const f = find(id, projectRoot);
+  if (!f) throw new Error(`Template not found: ${id}`);
+  if (f.builtIn) throw new Error('Built-in templates are read-only');
+  if (f.library && libraryRoots().find((l) => l.id === f.library)?.writable === false) throw new Error('This library is read-only');
+  return f;
 }
 
 const STARTER_CSS = `/* Template style sheet: applies to the preview and the PDF.
@@ -121,9 +86,9 @@ const STARTER_COVER = `<div style="padding: 90mm 25mm 0; text-align: center;">
 `;
 
 /** Creates a new user template from the defaults. */
-export function createTemplate(name) {
-  const id = uniqueId(name);
-  const dir = path.join(userDir(), id);
+export function createTemplate(name, { projectRoot = null, scope = 'user' } = {}) {
+  const id = uniqueId(name, projectRoot);
+  const dir = path.join(scopeDir(scope, projectRoot), id);
   fs.mkdirSync(dir, { recursive: true });
   const m = defaultManifest();
   m.name = name;
@@ -135,23 +100,36 @@ export function createTemplate(name) {
   return id;
 }
 
-export function duplicateTemplate(id, name) {
-  const src = find(id);
+export function duplicateTemplate(id, name, { projectRoot = null, scope = 'user' } = {}) {
+  const src = find(id, projectRoot);
   if (!src) throw new Error(`Template not found: ${id}`);
-  const newId = uniqueId(name);
-  const dest = path.join(userDir(), newId);
-  fs.mkdirSync(userDir(), { recursive: true });
-  fs.cpSync(src.dir, dest, { recursive: true });
-  const mf = path.join(dest, 'template.json');
+  const newId = uniqueId(name, projectRoot);
+  const base = scopeDir(scope, projectRoot);
+  fs.mkdirSync(base, { recursive: true });
+  fs.cpSync(src.dir, path.join(base, newId), { recursive: true });
+  const mf = path.join(base, newId, 'template.json');
   const raw = JSON.parse(fs.readFileSync(mf, 'utf8'));
   raw.name = name;
   fs.writeFileSync(mf, JSON.stringify(raw, null, 2));
   return newId;
 }
 
-export function saveTemplate(id, manifest, files) {
-  const f = find(id);
-  if (!f || f.builtIn) throw new Error('Built-in templates are read-only');
+/**
+ * Copies the template into the project under the same id, so that the documents of the project
+ * that name it use the copy, also for whoever shares the project without having the template.
+ */
+export function copyTemplateToProject(id, projectRoot) {
+  const src = find(id, projectRoot);
+  if (!src) throw new Error(`Template not found: ${id}`);
+  if (src.scope === 'project') return id;
+  const base = scopeDir('project', projectRoot);
+  fs.mkdirSync(base, { recursive: true });
+  fs.cpSync(src.dir, path.join(base, id), { recursive: true });
+  return id;
+}
+
+export function saveTemplate(id, manifest, files, projectRoot = null) {
+  const f = writable(id, projectRoot);
   const m = structuredClone(manifest);
   m.style ||= 'style.css';
   if (files.css !== undefined) fs.writeFileSync(path.join(f.dir, m.style), files.css);
@@ -159,27 +137,34 @@ export function saveTemplate(id, manifest, files) {
     m.cover.html ||= 'cover.html';
     fs.writeFileSync(path.join(f.dir, m.cover.html), files.cover);
   }
+  if (files.revisions !== undefined) {
+    m.revisions ||= {};
+    // an empty page means "the built-in layout": no file needed
+    if (files.revisions.trim() || m.revisions.html) {
+      m.revisions.html ||= 'revisions.html';
+      fs.writeFileSync(path.join(f.dir, m.revisions.html), files.revisions);
+    }
+  }
   // header/footer custom HTML is kept inline in the manifest
   fs.writeFileSync(path.join(f.dir, 'template.json'), JSON.stringify(m, null, 2));
 }
 
-export async function deleteTemplate(id) {
-  const f = find(id);
-  if (!f || f.builtIn) throw new Error('Built-in templates cannot be deleted');
+export async function deleteTemplate(id, projectRoot = null) {
+  const f = writable(id, projectRoot);
   await shell.trashItem(f.dir);
 }
 
-export function importTemplate(folder) {
+export function importTemplate(folder, { projectRoot = null, scope = 'user' } = {}) {
   const raw = JSON.parse(fs.readFileSync(path.join(folder, 'template.json'), 'utf8'));
-  const id = uniqueId(raw.name || path.basename(folder));
-  fs.mkdirSync(userDir(), { recursive: true });
-  fs.cpSync(folder, path.join(userDir(), id), { recursive: true });
+  const id = uniqueId(raw.name || path.basename(folder), projectRoot);
+  const base = scopeDir(scope, projectRoot);
+  fs.mkdirSync(base, { recursive: true });
+  fs.cpSync(folder, path.join(base, id), { recursive: true });
   return id;
 }
 
-export function setTemplateAsset(id, name, srcPath) {
-  const f = find(id);
-  if (!f || f.builtIn) throw new Error('Built-in templates are read-only');
+export function setTemplateAsset(id, name, srcPath, projectRoot = null) {
+  const f = writable(id, projectRoot);
   const mf = path.join(f.dir, 'template.json');
   const raw = JSON.parse(fs.readFileSync(mf, 'utf8'));
   raw.assets ||= {};
@@ -192,6 +177,116 @@ export function setTemplateAsset(id, name, srcPath) {
   fs.writeFileSync(mf, JSON.stringify(raw, null, 2));
 }
 
-export function templateDir(id) {
-  return find(id)?.dir;
+export function templateDir(id, projectRoot = null) {
+  return find(id, projectRoot)?.dir;
+}
+
+// ---------------------------------------------------------------- document templates (manager)
+// Same places and lookup order as the print templates, kind 'documents' (template.yml + template.md).
+const kindDirs = (kind, projectRoot) => (kind === 'documents' ? docDirs(projectRoot) : dirs(projectRoot));
+const findKind = (kind, id, projectRoot) => findIn(kindDirs(kind, projectRoot), id, kind);
+const kindScopeDir = (kind, scope, projectRoot) => {
+  const d = kindDirs(kind, projectRoot).find((x) => scopeMatches(x, scope) && scope !== 'builtin');
+  if (!d) throw new Error(`No ${scope} templates here`);
+  return d.dir;
+};
+function writableKind(kind, id, projectRoot) {
+  const f = findKind(kind, id, projectRoot);
+  if (!f) throw new Error(`Template not found: ${id}`);
+  if (f.builtIn) throw new Error('Built-in templates are read-only');
+  if (f.library && libraryRoots().find((l) => l.id === f.library)?.writable === false) throw new Error('This library is read-only');
+  return f;
+}
+
+/** Files of a document template for the editor: manifest as written (not localized) and text. */
+export function readDocTemplateFiles(id, projectRoot = null) {
+  const f = findKind('documents', id, projectRoot);
+  if (!f) return null;
+  const variants = fs.readdirSync(f.dir).filter((n) => /^template\.[\w-]+\.md$/.test(n));
+  return { ...f, manifest: readManifestOf('documents', f.dir), text: docTemplateText(f.dir, null), variants };
+}
+
+export function saveDocTemplateFiles(id, manifest, text, projectRoot = null) {
+  const f = writableKind('documents', id, projectRoot);
+  const m = normalizeDocManifest(manifest);
+  const out = { name: m.name, description: m.description, title: m.title };
+  if (m.fileName) out.fileName = m.fileName;
+  if (m.inputLabel) out.inputLabel = m.inputLabel;
+  if (m.fields.length) out.fields = m.fields.map((x) => ({ key: x.key, label: x.label, ...(x.required ? { required: true } : {}), ...(x.default ? { default: x.default } : {}) }));
+  if (Object.keys(m.meta).length) out.meta = m.meta;
+  if (!m.metaTitle) out.metaTitle = false;
+  if (Object.keys(m.i18n).length) out.i18n = m.i18n;
+  fs.writeFileSync(path.join(f.dir, 'template.yml'), dump(out, { lineWidth: -1 }));
+  fs.writeFileSync(path.join(f.dir, 'template.md'), text);
+}
+
+export function createDocTemplate(name, { projectRoot = null, scope = 'user' } = {}) {
+  const id = uniqueIdIn(docDirs(projectRoot), name);
+  const dir = path.join(kindScopeDir('documents', scope, projectRoot), id);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'template.yml'), dump({ name, description: '', title: '{{input}}' }, { lineWidth: -1 }));
+  fs.writeFileSync(path.join(dir, 'template.md'), '');
+  return id;
+}
+
+/** Copies a template of `kind` into `scope` under a new id, with a new name. */
+export function duplicateKind(kind, id, name, { projectRoot = null, scope = 'user' } = {}) {
+  if (kind === 'print') return duplicateTemplate(id, name, { projectRoot, scope });
+  const src = findKind(kind, id, projectRoot);
+  if (!src) throw new Error(`Template not found: ${id}`);
+  const newId = uniqueIdIn(docDirs(projectRoot), name);
+  const dest = path.join(kindScopeDir(kind, scope, projectRoot), newId);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.cpSync(src.dir, dest, { recursive: true });
+  const m = load(fs.readFileSync(path.join(dest, 'template.yml'), 'utf8'), { schema: FAILSAFE_SCHEMA }) || {};
+  m.name = name;
+  if (m.i18n && typeof m.i18n === 'object') for (const l of Object.values(m.i18n)) if (l && typeof l === 'object') delete l.name;
+  fs.writeFileSync(path.join(dest, 'template.yml'), dump(m, { lineWidth: -1 }));
+  return newId;
+}
+
+export function copyKindToProject(kind, id, projectRoot) {
+  if (kind === 'print') return copyTemplateToProject(id, projectRoot);
+  const src = findKind(kind, id, projectRoot);
+  if (!src) throw new Error(`Template not found: ${id}`);
+  if (src.scope === 'project') return id;
+  const base = kindScopeDir(kind, 'project', projectRoot);
+  fs.mkdirSync(base, { recursive: true });
+  fs.cpSync(src.dir, path.join(base, id), { recursive: true });
+  return id;
+}
+
+export async function deleteKind(kind, id, projectRoot = null) {
+  if (kind === 'print') return deleteTemplate(id, projectRoot);
+  await shell.trashItem(writableKind(kind, id, projectRoot).dir);
+}
+
+/**
+ * Copies a template of either kind into a library ("library:<id>") or the project, keeping its
+ * id when that place does not have it yet. Returns the id in the new place.
+ */
+export function copyKindTo(kind, id, scope, projectRoot = null) {
+  const src = findKind(kind, id, projectRoot);
+  if (!src) throw new Error(`Template not found: ${id}`);
+  const base = kindScopeDir(kind, scope, projectRoot);
+  if (path.resolve(path.dirname(src.dir)) === path.resolve(base)) return id;
+  let nid = id;
+  for (let n = 2; fs.existsSync(path.join(base, nid)); n++) nid = `${id}-${n}`;
+  fs.mkdirSync(base, { recursive: true });
+  fs.cpSync(src.dir, path.join(base, nid), { recursive: true });
+  return nid;
+}
+
+export const kindDir = (kind, id, projectRoot = null) => findKind(kind, id, projectRoot)?.dir;
+
+/** The .mdqtemplate text of a template. */
+export function exportKind(kind, id, projectRoot = null) {
+  const f = findKind(kind, id, projectRoot);
+  if (!f) throw new Error(`Template not found: ${id}`);
+  return packTemplate(f.dir, kind, id);
+}
+
+/** Imports a .mdqtemplate text into `scope`; returns {kind, id}. */
+export function importBundle(text, { projectRoot = null, scope = 'user' } = {}) {
+  return unpackTemplate(text, { dirsFor: (kind) => kindDirs(kind, projectRoot), scopeDirFor: (kind) => kindScopeDir(kind, scope, projectRoot) });
 }

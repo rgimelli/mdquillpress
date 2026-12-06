@@ -4,7 +4,7 @@
 import { dump, load, FAILSAFE_SCHEMA } from 'js-yaml';
 import { splitFrontMatter, parseFrontMatter } from '../shared/frontmatter.js';
 
-const BOOL = [['', '—'], ['true', 'true'], ['false', 'false']];
+export const BOOL = [['', '—'], ['true', 'true'], ['false', 'false']];
 const n = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => [String(a + i), String(a + i)]);
 
 /** Field list: [key, kind, options]. kind: text | select | template */
@@ -20,7 +20,7 @@ export function fieldGroups(t) {
       ['page-size', 'select', [['', '—'], ...['A3', 'A4', 'A5', 'B5', 'Letter', 'Legal', 'Tabloid'].map((s) => [s, s])]],
       ['orientation', 'select', [['', '—'], ['portrait', t('tpl.portrait')], ['landscape', t('tpl.landscape')]]],
       ['margin', 'text'],
-      ['cover', 'select', BOOL], ['title-block', 'select', BOOL],
+      ['cover', 'select', BOOL], ['revisions', 'select', BOOL], ['title-block', 'select', BOOL],
       ['pdf-name', 'text'],
     ]],
     [t('fm.contents'), [

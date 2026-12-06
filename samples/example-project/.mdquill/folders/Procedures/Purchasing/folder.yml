@@ -1,0 +1,4 @@
+defaults:
+  department: Purchasing
+  doc:
+    owner: Purchasing Manager

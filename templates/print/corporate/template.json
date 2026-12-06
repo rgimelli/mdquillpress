@@ -1,0 +1,84 @@
+{
+  "name": "Corporate",
+  "description": "Cover page, logo and info table in the header, contents, numbered sections.",
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin": {
+      "top": "56mm",
+      "right": "15mm",
+      "bottom": "20mm",
+      "left": "15mm"
+    }
+  },
+  "style": "style.css",
+  "titleBlock": false,
+  "sections": ["cover", "revisions", "toc", "document"],
+  "revisions": {
+    "enabled": true,
+    "newPage": true
+  },
+  "cover": {
+    "enabled": true,
+    "html": "cover.html"
+  },
+  "toc": {
+    "enabled": true,
+    "depth": 1,
+    "title": "",
+    "newPage": true
+  },
+  "headings": "auto",
+  "numberSections": "auto",
+  "numberDepth": 3,
+  "watermark": "{{watermark}}",
+  "header": {
+    "enabled": true,
+    "html": "header.html",
+    "fontFamily": "Inter, sans-serif",
+    "fontSize": "8.5pt",
+    "color": "#111111",
+    "line": false,
+    "style": ""
+  },
+  "footer": {
+    "enabled": true,
+    "left": "",
+    "center": "",
+    "right": "{{footer | title}} – {{page}}",
+    "fontFamily": "Karla, sans-serif",
+    "fontSize": "8pt",
+    "color": "#1d1d1f",
+    "line": false,
+    "style": ""
+  },
+  "variables": {
+    "company": "Your Company Ltd",
+    "address": "1 Example Street, 00000 City\nVAT 00000000000",
+    "label_title": "Title",
+    "label_version": "Version",
+    "label_date": "Date",
+    "label_attachment": "Attachment",
+    "label_author": "Author"
+  },
+  "assets": {
+    "logo": "logo.svg"
+  },
+  "fileName": "{{filestem}}{{#if version}} - {{version}}{{/if}}",
+  "i18n": {
+    "it": {
+      "description": "Copertina, logo e tabella informazioni in intestazione, indice, sezioni numerate.",
+      "variables": {
+        "company": "La tua azienda S.r.l.",
+        "address": "Via Esempio 1, 00000 Città\nP. IVA 00000000000",
+        "label_title": "Titolo",
+        "label_version": "Versione",
+        "label_date": "Data",
+        "label_attachment": "Allegato",
+        "label_author": "Autore"
+      }
+    }
+  },
+  "numberSeparator": ".",
+  "numberSuffix": ""
+}

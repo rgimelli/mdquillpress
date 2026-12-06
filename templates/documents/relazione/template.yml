@@ -1,0 +1,18 @@
+name: Report
+description: Introduction, analysis, conclusions; asks for a subtitle
+title: "{{input}}"
+inputLabel: Title
+fields:
+  - key: subtitle
+    label: Subtitle
+meta:
+  subtitle: "{{input.subtitle}}"
+  author: "{{author}}"
+  date: "{{isodate}}"
+i18n:
+  it:
+    name: Relazione
+    description: Premessa, analisi, conclusioni; chiede un sottotitolo
+    inputLabel: Titolo
+    fields:
+      subtitle: Sottotitolo

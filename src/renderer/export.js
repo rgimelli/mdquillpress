@@ -14,8 +14,8 @@ async function main() {
   base.href = job.filePath ? dirUrl(job.filePath) : document.baseURI;
   document.head.prepend(base);
 
-  const doc = composeDocument({ markdown: job.markdown, template, filePath: job.filePath, lang: job.lang, mode,
-                                sanitize: (h) => DOMPurify.sanitize(h, sanitizeConfig), tocPages: job.tocPages || null });
+  const doc = composeDocument({ markdown: job.markdown, template, filePath: job.filePath, lang: job.lang, mode, layers: job.layers || [],
+                                sanitize: (h) => DOMPurify.sanitize(h, sanitizeConfig), tocPages: job.tocPages || null, working: !!job.working });
   const { page, layout, ctx, result } = doc;
 
   const link = document.createElement('link');

@@ -7,6 +7,23 @@ export const PAGE_SIZES = {          // millimetres, portrait
   Letter: [215.9, 279.4], Legal: [215.9, 355.6], Tabloid: [279.4, 431.8],
 };
 
+/**
+ * Parts of the PDF, in the order a template can arrange them. The cover is always first: it is
+ * printed on its own, without margins, header and footer, and put in front of the other pages.
+ */
+export const SECTION_TYPES = ['cover', 'revisions', 'toc', 'document'];
+
+/** A valid section order: known types once each, missing ones added at the end, cover first. */
+export function normalizeSections(list) {
+  const seen = new Set();
+  const out = [];
+  for (const s of Array.isArray(list) ? list : []) {
+    if (SECTION_TYPES.includes(s) && !seen.has(s)) { seen.add(s); out.push(s); }
+  }
+  for (const s of SECTION_TYPES) if (!seen.has(s)) out.push(s);
+  return ['cover', ...out.filter((s) => s !== 'cover')];
+}
+
 const slotDefaults = () => ({
   enabled: true, left: '', center: '', right: '', html: '',
   fontFamily: '', fontSize: '8pt', color: '#555555', line: false, style: '',
@@ -19,7 +36,10 @@ export function defaultManifest() {
     page: { size: 'A4', orientation: 'portrait', margin: { top: '25mm', right: '20mm', bottom: '25mm', left: '20mm' } },
     style: 'style.css',
     titleBlock: true,
+    sections: [...SECTION_TYPES],
     cover: { enabled: false, html: 'cover.html' },
+    // revision history page ("cartiglio"): document data, version and history from the metadata
+    revisions: { enabled: false, html: '', title: '', newPage: true },
     toc: { enabled: false, depth: 2, title: '', newPage: true, pageNumbers: true },
     headings: 'auto',          // auto: a lone "#" without `title:` becomes the title; keep: never
     numberSections: 'auto',    // auto: number unless headings are numbered by hand; true; false
@@ -32,7 +52,7 @@ export function defaultManifest() {
     footer: { ...slotDefaults(), center: '{{page}} / {{pages}}' },
     variables: {},
     assets: {},
-    i18n: {},                  // per language: { it: { name, description, variables, toc: { title } } }
+    i18n: {},                  // per language: { it: { name, description, variables, toc: { title }, revisions: { title } } }
   };
 }
 
@@ -44,6 +64,7 @@ export function localize(manifest, lang) {
   if (tr.name) m.name = tr.name;
   if (tr.description) m.description = tr.description;
   if (tr.toc?.title) m.toc = { ...m.toc, title: tr.toc.title };
+  if (tr.revisions?.title) m.revisions = { ...m.revisions, title: tr.revisions.title };
   return m;
 }
 
@@ -60,7 +81,9 @@ export function normalizeManifest(raw) {
   const m = merge(defaultManifest(), raw || {});
   if (typeof m.cover === 'boolean') m.cover = { enabled: m.cover, html: 'cover.html' };
   if (typeof m.toc === 'boolean') m.toc = { ...defaultManifest().toc, enabled: m.toc };
+  if (typeof m.revisions === 'boolean') m.revisions = { ...defaultManifest().revisions, enabled: m.revisions };
   for (const k of ['header', 'footer']) if (typeof m[k] === 'boolean') m[k] = { ...slotDefaults(), enabled: m[k] };
+  m.sections = normalizeSections(m.sections);
   return m;
 }
 
@@ -83,7 +106,7 @@ export function toMm(v) {
 
 /**
  * Applies the front matter keys that change the layout:
- *   toc: true/false, toc-depth, toc-title, cover: true/false, title-block,
+ *   toc: true/false, toc-depth, toc-title, cover: true/false, revisions: true/false, title-block,
  *   number-sections (true/false/auto), number-depth (1-6), number-separator, number-suffix,
  *   header / footer: false, or a mapping {left, center, right}, watermark (text, used by {{watermark}}),
  *   page-size, orientation, margin (e.g. "20mm" or {top, right, bottom, left}).
@@ -99,6 +122,8 @@ export function applyOverrides(manifest, meta) {
   if (tocPages !== undefined) m.toc.pageNumbers = tocPages;
   const cover = asBool(meta.cover, undefined);
   if (cover !== undefined) m.cover.enabled = cover;
+  const revisions = asBool(meta.revisions, undefined);
+  if (revisions !== undefined) m.revisions.enabled = revisions;
   const tb = asBool(meta['title-block'], undefined);
   if (tb !== undefined) m.titleBlock = tb;
   if (meta['number-depth']) m.numberDepth = Math.min(6, Math.max(1, parseInt(meta['number-depth'], 10) || m.numberDepth));

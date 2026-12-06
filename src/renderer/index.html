@@ -6,40 +6,58 @@
   <title>mdQuillPress</title>
   <link rel="stylesheet" href="../fonts/fonts.css">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="restore-dialog.css">
+  <link rel="stylesheet" href="template-picker.css">
+  <link rel="stylesheet" href="path-chip.css">
 </head>
 <body>
   <div id="filebar">
     <div class="fb-file">
+      <button id="fb-project" class="fb-project"></button>
+      <span class="fb-sep" aria-hidden="true">›</span>
       <button id="fb-name" class="fb-name"></button>
       <input id="fb-name-input" class="fb-name-input" spellcheck="false" hidden>
       <span id="fb-dirty" class="dirty" hidden>•</span>
       <span id="fb-readonly" class="readonly-badge" hidden></span>
-      <button id="fb-dir" class="fb-dir"></button>
+      <span id="fb-path"></span>
     </div>
     <div class="fb-actions">
-      <button id="fb-rename" class="fb-btn"></button>
-      <button id="fb-move" class="fb-btn"></button>
       <button id="fb-autosave" class="fb-btn fb-toggle"></button>
     </div>
   </div>
   <header id="toolbar">
     <div class="tb-group" id="tb-file"></div>
-    <div class="tb-group" id="tb-format"></div>
+    <div class="tb-group" id="tb-meta"></div>
+    <div class="tb-group" id="tb-version" hidden></div>
+    <div class="tb-group" id="tb-status" hidden></div>
     <div class="tb-spacer"></div>
     <div class="tb-group" id="tb-view"></div>
-    <div class="tb-group" id="tb-pdf">
-      <label class="tpl-select"><span data-i18n="tb.previewTemplate"></span><select id="template-select"></select></label>
-      <label class="tpl-select"><span data-i18n="tb.exportTemplate"></span><select id="export-select"></select></label>
-    </div>
+    <div class="tb-group" id="tb-pdf"></div>
   </header>
+  <div id="view-bar" class="view-bar" hidden>
+    <svg class="view-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    <div class="view-text"><strong id="view-head"></strong><span id="view-sub"></span></div>
+    <div class="view-step" id="view-step">
+      <button type="button" id="view-prev" class="view-arrow">‹</button>
+      <select id="view-pick"></select>
+      <button type="button" id="view-next" class="view-arrow">›</button>
+    </div>
+    <span class="view-grow"></span>
+    <button type="button" id="view-compare"></button>
+    <button type="button" id="view-print"></button>
+    <button type="button" id="view-restore" class="view-danger"></button>
+    <button type="button" id="view-current" class="primary"></button>
+  </div>
   <div id="workspace" class="mode-split">
     <aside id="outline"><div class="outline-list" id="outline-list"></div></aside>
-    <section id="editor-pane"></section>
+    <section id="editor-pane">
+      <div id="format-bar" class="format-bar" role="toolbar"></div>
+      <div id="editor-host"></div>
+    </section>
     <div id="splitter" role="separator" aria-orientation="vertical"></div>
     <section id="preview-pane"><iframe id="preview" src="preview-frame.html" title="Preview"></iframe></section>
   </div>
   <footer id="statusbar">
-    <span id="st-file"></span>
     <span id="st-msg"></span>
     <span class="spacer"></span>
     <span id="st-pos"></span>
@@ -47,29 +65,6 @@
     <button id="st-template" class="link"></button>
   </footer>
 
-  <dialog id="settings-dialog">
-    <form method="dialog" id="settings-form">
-      <h2 data-i18n="set.title"></h2>
-      <div class="grid">
-        <label data-i18n="set.language" for="s-language"></label><select id="s-language" name="language"></select>
-        <label data-i18n="set.theme" for="s-theme"></label>
-        <select id="s-theme" name="theme"><option value="system" data-i18n="set.auto"></option><option value="light" data-i18n="set.light"></option><option value="dark" data-i18n="set.dark"></option></select>
-        <label data-i18n="set.autosave" for="s-autosave"></label><input type="checkbox" id="s-autosave" name="autosave">
-        <label data-i18n="set.autosaveDelay" for="s-autosaveDelay"></label><input type="number" min="1" max="60" id="s-autosaveDelay" name="autosaveDelay">
-        <span></span><small data-i18n="set.autosaveHint"></small>
-        <label data-i18n="set.fontSize" for="s-fontSize"></label><input type="number" min="9" max="32" id="s-fontSize" name="fontSize">
-        <label data-i18n="set.lineNumbers" for="s-lineNumbers"></label><input type="checkbox" id="s-lineNumbers" name="lineNumbers">
-        <label data-i18n="set.wrap" for="s-wrap"></label><input type="checkbox" id="s-wrap" name="wrap">
-        <label data-i18n="set.syncScroll" for="s-syncScroll"></label><input type="checkbox" id="s-syncScroll" name="syncScroll">
-        <label data-i18n="set.defaultTemplate" for="s-defaultTemplate"></label><select id="s-defaultTemplate" name="defaultTemplate"></select>
-        <label data-i18n="set.exportTemplate" for="s-exportTemplate"></label><select id="s-exportTemplate" name="exportTemplate"></select>
-        <label data-i18n="set.afterExport" for="s-afterExport"></label>
-        <select id="s-afterExport" name="afterExport"><option value="preview" data-i18n="set.afterPreview"></option><option value="system" data-i18n="set.afterSystem"></option><option value="none" data-i18n="set.afterNone"></option></select>
-      </div>
-      <p><small data-i18n="set.restart"></small></p>
-      <div class="actions"><button value="close" class="primary" data-i18n="set.close"></button></div>
-    </form>
-  </dialog>
   <dialog id="fm-dialog">
     <form method="dialog" id="fm-form">
       <h2 data-i18n="fm.title"></h2>
@@ -77,6 +72,64 @@
       <div id="fm-fields" class="fm-fields"></div>
       <p id="fm-error" class="fm-error"></p>
       <div class="actions"><button value="cancel" data-i18n="dlg.cancel"></button><button value="apply" class="primary" data-i18n="fm.apply"></button></div>
+    </form>
+  </dialog>
+  <dialog id="meta-dialog">
+    <form method="dialog" id="meta-form">
+      <h2 id="meta-title"></h2>
+      <p class="fm-hint"><small id="meta-hint"></small></p>
+      <p id="meta-notice" class="mf-notice" hidden></p>
+      <div id="meta-fields" class="fm-fields mf-fields"></div>
+      <p id="meta-error" class="fm-error"></p>
+      <div class="actions"><button value="cancel" data-i18n="dlg.cancel"></button><button value="apply" class="primary" data-i18n="mf.save"></button></div>
+    </form>
+  </dialog>
+  <dialog id="ver-shadow-dialog">
+    <form method="dialog">
+      <h2 data-i18n="ver.shadowTitle"></h2>
+      <p class="ver-lead" id="ver-shadow-lead"></p>
+      <p class="fm-hint"><small data-i18n="ver.shadowHint"></small></p>
+      <div class="actions"><button value="cancel" data-i18n="dlg.cancel"></button><button value="apply" class="primary" data-i18n="ver.shadowMove"></button></div>
+    </form>
+  </dialog>
+  <dialog id="ver-save-dialog">
+    <form method="dialog">
+      <h2 data-i18n="ver.saveTitle"></h2>
+      <p class="ver-lead"><span data-i18n="ver.saveLead"></span> <b id="ver-save-version"></b></p>
+      <div class="ver-grid">
+        <label for="ver-save-owner" data-i18n="mf.l.doc.owner"></label><div class="ver-person"><input id="ver-save-owner" spellcheck="false" autocomplete="off"><small id="ver-save-owner-from"></small></div>
+        <label for="ver-save-approver" data-i18n="mf.l.doc.approver"></label><div class="ver-person"><input id="ver-save-approver" spellcheck="false" autocomplete="off"><small id="ver-save-approver-from"></small></div>
+        <label for="ver-save-note" data-i18n="ver.note"></label><textarea id="ver-save-note" rows="3"></textarea>
+      </div>
+      <p class="fm-hint" id="ver-save-git" hidden><small data-i18n="ver.saveGit"></small></p>
+      <p id="ver-save-error" class="fm-error"></p>
+      <div class="actions"><button value="cancel" data-i18n="dlg.cancel"></button><button value="apply" class="primary" data-i18n="ver.save"></button></div>
+    </form>
+  </dialog>
+  <dialog id="ver-approve-dialog">
+    <form method="dialog" id="ver-approve-form">
+      <h2 data-i18n="ver.approveTitle"></h2>
+      <div class="ver-grid">
+        <label for="ver-approve-owner" data-i18n="mf.l.doc.owner"></label><div class="ver-person"><input id="ver-approve-owner" spellcheck="false" autocomplete="off"><small id="ver-approve-owner-from"></small></div>
+        <label for="ver-approver" data-i18n="mf.l.doc.approver"></label><div class="ver-person"><input id="ver-approver" spellcheck="false" autocomplete="off"><small id="ver-approver-from"></small></div>
+        <label for="ver-approve-version" data-i18n="rev.version"></label><input id="ver-approve-version" spellcheck="false" inputmode="decimal">
+        <label for="ver-approve-note" data-i18n="ver.note"></label><textarea id="ver-approve-note" rows="3"></textarea>
+      </div>
+      <p class="fm-hint" id="ver-approve-git" hidden><small data-i18n="ver.approveGit"></small></p>
+      <p id="ver-approve-error" class="fm-error"></p>
+      <div class="actions"><button value="cancel" formnovalidate data-i18n="dlg.cancel"></button><button value="apply" class="primary" data-i18n="ver.do.approved"></button></div>
+    </form>
+  </dialog>
+  <dialog id="ver-history-dialog">
+    <form method="dialog">
+      <h2 data-i18n="ver.historyTitle"></h2>
+      <p class="mf-notice" id="ver-history-nogit" hidden data-i18n="ver.noGitNotice"></p>
+      <div id="ver-history-list" class="ver-history"></div>
+      <div id="ver-diff" class="ver-diff" hidden>
+        <h3 id="ver-diff-title"></h3>
+        <div id="ver-diff-body" class="ver-diff-body"></div>
+      </div>
+      <div class="actions"><button value="close" class="primary" data-i18n="ver.close"></button></div>
     </form>
   </dialog>
   <script src="app.js"></script>
