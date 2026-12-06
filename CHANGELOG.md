@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.1 — 2026-12-06
+
+- **macOS: a downloaded app is no longer reported as damaged.** The packages are signed ad hoc
+  (there is no Apple certificate yet): at the first opening macOS says it cannot verify the app;
+  go to **System Settings › Privacy & Security** and click **Open Anyway** (on macOS 14 and
+  earlier: right click the app › Open). 2.0.0 only offered Move to Trash; to open that one, run
+  `xattr -dr com.apple.quarantine /Applications/mdQuillPress.app`.
+- Tests run on Windows too (repository paths compared as the app does).
+
+**Download: with or without git.** Every package comes in two flavours: the standard one uses the
+git already installed (2.31 or later) for history and sharing; the one named `with-git` includes
+its own git. Without any git everything works except history and sharing.
+
 ## 2.0.0 — 2026-12-06
 
 **Download: with or without git.** Every package comes in two flavours: the standard one uses the
