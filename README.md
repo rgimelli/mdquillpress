@@ -110,8 +110,15 @@ synchronize, guided conflict resolution, shared template libraries.
 > - **`with-git`**: includes its own git, nothing else to install. Choose it on Windows, or on a
 >   Mac without the Command Line Tools, if you want versions and teamwork.
 
-Builds are not code‑signed yet: on macOS open the app the first time with right click › **Open**;
-on Windows confirm the SmartScreen prompt. To build it yourself see
+Builds are not signed with an Apple or Microsoft certificate yet, so the first opening needs a
+confirmation:
+
+- **macOS**: move the app to Applications and open it; macOS says it cannot verify it. Go to
+  **System Settings › Privacy & Security**, click **Open Anyway** next to mdQuillPress and confirm.
+  (On macOS 14 and earlier: right click the app › **Open**.)
+- **Windows**: in the SmartScreen prompt choose **More info › Run anyway**.
+
+To build it yourself see
 [Build from source](docs/build.md).
 
 ## Coming next

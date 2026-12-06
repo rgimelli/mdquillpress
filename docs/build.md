@@ -14,8 +14,10 @@ npm run dist:linux        # Linux AppImage and .deb in release/
 node scripts/build.mjs && npx electron . --export samples/guide.md --out /tmp/guide.pdf
 ```
 
-Builds are not code-signed: on macOS open the app the first time with right click › Open; on
-Windows SmartScreen asks for confirmation.
+Builds have no Apple or Microsoft certificate. On macOS the app is signed ad hoc after packing
+(`scripts/adhoc-sign.cjs`): without a signature over the whole bundle a downloaded copy is
+reported as damaged; with it, the first opening goes through System Settings › Privacy &
+Security › Open Anyway. On Windows SmartScreen asks for confirmation.
 
 ## Project layout
 

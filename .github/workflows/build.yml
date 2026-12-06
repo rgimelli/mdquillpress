@@ -75,5 +75,5 @@ jobs:
             gh release create "$TAG" packages/* --title "mdQuillPress ${TAG#v}" \
               --notes "${notes:-mdQuillPress ${TAG#v}}
 
-          Packages are not code-signed: on macOS right-click the app › Open the first time; on Windows choose \"More info › Run anyway\"."
+          Packages are not code-signed: the first time, on macOS open the app, then System Settings › Privacy & Security › Open Anyway (macOS 14 and earlier: right-click the app › Open); on Windows choose \"More info › Run anyway\"."
           fi

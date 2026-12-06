@@ -28,8 +28,14 @@ fileAssociations:
     mimeType: text/markdown
     role: Editor
     rank: Alternate
+afterPack: scripts/adhoc-sign.cjs
 mac:
   category: public.app-category.productivity
+  # no Apple certificate: electron-builder does not sign (identity null) and scripts/adhoc-sign.cjs
+  # signs the whole bundle ad hoc after packing. Unsigned, only the executable carries the linker's
+  # signature, the resources are not sealed and macOS calls the downloaded app "damaged" (Move to
+  # Trash, nothing else); signed ad hoc, it asks and offers Open Anyway.
+  identity: null
   icon: build/icon.png
   target:
     - target: dmg

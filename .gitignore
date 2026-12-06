@@ -5,3 +5,7 @@ release/
 *.log
 build/git/
 build/git-cache/
+
+# istruzioni locali per gli agenti, non pubblicate
+CLAUDE.md
+AGENTS.md
