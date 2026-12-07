@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2 — 2026-12-07
+
+- **macOS: signed and notarized.** The app is signed with an Apple Developer ID and notarized by
+  Apple, git of the `with-git` packages included: it opens straight away, without Open Anyway.
+- Windows packages are not signed yet: at the first start choose **More info › Run anyway**.
+
 ## 2.0.1 — 2026-12-06
 
 - **macOS: a downloaded app is no longer reported as damaged.** The packages are signed ad hoc

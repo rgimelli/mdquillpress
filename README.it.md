@@ -110,13 +110,10 @@ per sincronizzare, conflitti risolti passo passo, librerie di template condivise
 > - **`with-git`**: include il suo git, niente da installare. Sceglila su Windows, o su un Mac
 >   senza Command Line Tools, se ti servono versioni e lavoro in team.
 
-Le build non sono ancora firmate con un certificato Apple o Microsoft, quindi la prima apertura
-chiede una conferma:
-
-- **macOS**: sposta l'app in Applicazioni e aprila; macOS dice che non può verificarla. Vai in
-  **Impostazioni di Sistema › Privacy e sicurezza**, fai clic su **Apri comunque** accanto a
-  mdQuillPress e conferma. (Su macOS 14 e precedenti: clic destro sull'app › **Apri**.)
-- **Windows**: nell'avviso di SmartScreen scegli **Ulteriori informazioni › Esegui comunque**.
+- **macOS**: l'app è firmata con un Apple Developer ID e notarizzata da Apple: spostala in
+  Applicazioni e aprila, senza avvisi.
+- **Windows**: gli installer non sono ancora firmati, quindi la prima volta SmartScreen chiede una
+  conferma: scegli **Ulteriori informazioni › Esegui comunque**.
 
 Per compilarla da te: [Build from source](docs/build.md).
 

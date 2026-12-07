@@ -31,11 +31,14 @@ fileAssociations:
 afterPack: scripts/adhoc-sign.cjs
 mac:
   category: public.app-category.productivity
-  # no Apple certificate: electron-builder does not sign (identity null) and scripts/adhoc-sign.cjs
-  # signs the whole bundle ad hoc after packing. Unsigned, only the executable carries the linker's
-  # signature, the resources are not sealed and macOS calls the downloaded app "damaged" (Move to
-  # Trash, nothing else); signed ad hoc, it asks and offers Open Anyway.
-  identity: null
+  # With a Developer ID certificate (CSC_LINK, CSC_KEY_PASSWORD) electron-builder signs the app and
+  # everything inside it, git of the "with git" packages included, with the hardened runtime; with
+  # APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID it also has Apple notarize it and staples
+  # the ticket, so macOS opens the download without asking. Without a certificate
+  # scripts/adhoc-sign.cjs signs the bundle ad hoc (macOS then asks: Open Anyway).
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
   icon: build/icon.png
   target:
     - target: dmg

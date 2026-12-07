@@ -14,10 +14,13 @@ npm run dist:linux        # Linux AppImage and .deb in release/
 node scripts/build.mjs && npx electron . --export samples/guide.md --out /tmp/guide.pdf
 ```
 
-Builds have no Apple or Microsoft certificate. On macOS the app is signed ad hoc after packing
-(`scripts/adhoc-sign.cjs`): without a signature over the whole bundle a downloaded copy is
-reported as damaged; with it, the first opening goes through System Settings › Privacy &
-Security › Open Anyway. On Windows SmartScreen asks for confirmation.
+**Signing.** The released macOS packages are signed with a Developer ID certificate, with the
+hardened runtime (`build/entitlements.mac.plist`), and notarized: in CI, electron-builder does it
+when the secrets `CSC_LINK` (the `.p12` in base64), `CSC_KEY_PASSWORD`, `APPLE_ID`,
+`APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID` are set. A local build without `CSC_LINK` is
+signed ad hoc after packing (`scripts/adhoc-sign.cjs`): a downloaded copy then opens only through
+System Settings › Privacy & Security › Open Anyway. Windows packages are not signed yet:
+SmartScreen asks for confirmation.
 
 ## Project layout
 
