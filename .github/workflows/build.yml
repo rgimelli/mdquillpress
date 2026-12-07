@@ -27,7 +27,9 @@ jobs:
           - { name: Windows, os: windows-latest, script: 'dist:win' }
           - { name: Linux,   os: ubuntu-latest,  script: 'dist:linux' }
     env:
-      CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # sign only with the certificate given below
+      # macOS: electron-builder finds the Developer ID identity in the keychain it makes from CSC_LINK
+      # (with discovery off it would not look, CSC_LINK or not); elsewhere nothing is signed
+      CSC_IDENTITY_AUTO_DISCOVERY: ${{ matrix.os == 'macos-latest' && 'true' || 'false' }}
       # macOS: Developer ID certificate (.p12 in base64) and notarization; empty on the other systems,
       # where electron-builder would otherwise try the Apple certificate on Windows executables
       CSC_LINK: ${{ matrix.os == 'macos-latest' && secrets.CSC_LINK || '' }}
