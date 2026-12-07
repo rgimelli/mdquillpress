@@ -2,7 +2,7 @@
 
 [← Overview](../README.md) · [Documentation](README.md)
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 22+ and npm (the CI builds with Node.js 24).
 
 ```bash
 npm install
