@@ -1,7 +1,7 @@
 {
   "name": "mdquillpress",
   "productName": "mdQuillPress",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Markdown editor with live preview and PDF export through customizable templates (header, footer, cover, watermark).",
   "license": "GPL-3.0-or-later",
   "author": "Riccardo Gimelli",

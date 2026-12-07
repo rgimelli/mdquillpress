@@ -45,10 +45,13 @@ const gitReady = findGit({ bundledDir: fs.existsSync(bundledGitDir) ? bundledGit
   .catch(() => { gitInfo = { gitPath: null }; git.setBinary({ gitPath: null }); });
 // identities: names, emails and accesses to servers (main/identities.js); tokens encrypted by the
 // system. On Linux without a keyring Electron would fall back to a fixed key: there the tokens stay in memory.
+// macOS and Windows always have the Keychain and DPAPI: there nothing is asked of them until a token is
+// saved or used. On macOS isEncryptionAvailable() reads the app's key from the Keychain (and makes it the
+// first time), which shows the Keychain's prompt: so it is not called just to know.
 const identities = createIdentities({
   file: path.join(app.getPath('userData'), 'identities.json'),
-  canEncrypt: () => app.isReady() && safeStorage.isEncryptionAvailable()
-    && !(process.platform === 'linux' && ['basic_text', 'unknown'].includes(safeStorage.getSelectedStorageBackend?.())),
+  canEncrypt: () => app.isReady() && (isMac || process.platform === 'win32' || (safeStorage.isEncryptionAvailable()
+    && !['basic_text', 'unknown'].includes(safeStorage.getSelectedStorageBackend?.()))),
   encrypt: (text) => safeStorage.encryptString(text).toString('base64'),
   decrypt: (b64) => safeStorage.decryptString(Buffer.from(b64, 'base64')),
 });
@@ -166,15 +169,16 @@ function startApp() {
   });
   app.on('second-instance', (_e, argv, cwd) => {
     const files = filesFromArgv(argv.slice(1), cwd);
-    if (files.length) openPaths(files);
-    else {
+    if (files.length) { if (ready) openPaths(files); else pendingOpen.push(...files); }
+    else if (ready) {   // still starting: the start window is on its way
       const w = BrowserWindow.getAllWindows().find((x) => x !== splash && x !== aboutWin);
       if (w) { if (w.isMinimized()) w.restore(); w.focus(); } else openStartWindow();
     }
   });
   app.on('window-all-closed', () => { if (!isMac) app.quit(); });
   app.on('before-quit', () => { quitting = true; });
-  app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) openStartWindow(); });
+  // macOS can send activate before ready (a click on the Dock icon while starting): no window yet then
+  app.on('activate', () => { if (ready && !BrowserWindow.getAllWindows().length) openStartWindow(); });
 
   app.whenReady().then(() => {
     templates.migrate();

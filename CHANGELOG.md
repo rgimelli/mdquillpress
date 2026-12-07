@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.3 — 2026-12-07
+
+- **macOS: no Keychain prompt at start.** The project window asked whether tokens could be
+  encrypted, and on macOS that question alone reads the app's key from the Keychain. Now the
+  Keychain is used only when an access token to a server is saved or used.
+- **macOS: no error at start** ("Cannot create BrowserWindow before app is ready") when the app is
+  activated, for instance from the Dock, before it has finished starting.
+
 ## 2.0.2 — 2026-12-07
 
 - **macOS: signed and notarized.** The app is signed with an Apple Developer ID and notarized by
