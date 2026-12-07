@@ -15,11 +15,6 @@ files:
   - package.json
   - LICENSE
   - THIRD_PARTY_NOTICES.md
-extraFiles:
-  - from: LICENSE
-    to: LICENSE.mdquillpress.txt
-  - from: THIRD_PARTY_NOTICES.md
-    to: THIRD_PARTY_NOTICES.md
 # Double click on a .md file opens it in mdQuillPress (once the user picks it as default app)
 fileAssociations:
   - ext: [md, markdown, mdown, mkd, mkdn]
@@ -37,6 +32,12 @@ mac:
   # the ticket, so macOS opens the download without asking. Without a certificate
   # scripts/adhoc-sign.cjs signs the bundle ad hoc (macOS then asks: Open Anyway).
   hardenedRuntime: true
+  # licenses beside the app: in Contents/Resources, since codesign refuses plain files in Contents/
+  extraFiles:
+    - from: LICENSE
+      to: Resources/LICENSE.mdquillpress.txt
+    - from: THIRD_PARTY_NOTICES.md
+      to: Resources/THIRD_PARTY_NOTICES.md
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
   icon: build/icon.png
@@ -51,6 +52,11 @@ dmg:
   artifactName: ${productName}-${version}-mac-${arch}.${ext}
 win:
   icon: build/icon.png
+  extraFiles:
+    - from: LICENSE
+      to: LICENSE.mdquillpress.txt
+    - from: THIRD_PARTY_NOTICES.md
+      to: THIRD_PARTY_NOTICES.md
   target:
     - target: nsis
       arch: [x64, arm64]
@@ -71,4 +77,9 @@ linux:
   icon: build/icon.png
   category: Office
   maintainer: Riccardo Gimelli <14329987+rgimelli@users.noreply.github.com>
+  extraFiles:
+    - from: LICENSE
+      to: LICENSE.mdquillpress.txt
+    - from: THIRD_PARTY_NOTICES.md
+      to: THIRD_PARTY_NOTICES.md
   target: [AppImage, deb]

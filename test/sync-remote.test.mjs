@@ -315,10 +315,12 @@ test('linking to a shared repository of another project is refused and undone', 
 
 test('one operation at a time on a repository', { skip }, async (tt) => {
   const { anna, a } = await team(tt);
-  const p = anna.sync.synchronize(a);
-  await assert.rejects(anna.sync.synchronize(a), (e) => e.code === 'BUSY');
+  // both start together: whichever takes the repository first runs, the other gets BUSY
+  const both = Promise.allSettled([anna.sync.synchronize(a), anna.sync.synchronize(a)]);
   assert.equal(await anna.sync.fetchQuietly(a), false);
-  await p;
+  const r = await both;
+  assert.equal(r.filter((x) => x.status === 'fulfilled').length, 1, JSON.stringify(r));
+  assert.equal(r.find((x) => x.status === 'rejected')?.reason?.code, 'BUSY');
 });
 
 test('a shared repository cannot run its own programs here', { skip: skip || process.platform === 'win32' }, async (tt) => {
