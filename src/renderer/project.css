@@ -8,6 +8,8 @@ body.pm { display: block; overflow: hidden; }
 #pm-rail .pm-drag, #pm-rail .rail-space { -webkit-app-region: drag; }
 .pm-drag { height: 14px; flex: none; width: 100%; }
 body.mac .pm-drag { height: 44px; }
+body.hosted .pm-drag, body.mac.hosted .pm-drag { height: 14px; }   /* the shell has the window's buttons */
+body.hosted #pm-rail .pm-drag, body.hosted #pm-rail .rail-space { -webkit-app-region: no-drag; }
 .rail-group { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .rail-space { flex: 1; width: 100%; }
 .rail-sep { width: 28px; border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
@@ -365,3 +367,4 @@ body.home .pm-search-box { display: none; }
 .pm-new-item .lbl { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pm-new-item b { font-weight: 600; }
 .pm-new-item small { color: var(--fg2); font-size: 12px; }
+body.hosted #pm-head, body.hosted #pm-head .spacer { -webkit-app-region: no-drag; }

@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('qpPrj', {
   init: () => ipcRenderer.invoke('prj:init'),
   list: () => ipcRenderer.invoke('prj:list'),
-  open: (rel, line = 0) => ipcRenderer.send('prj:open', rel, line),
+  open: (rel, line = 0, background = false) => ipcRenderer.send('prj:open', rel, line, background),
   search: (query) => ipcRenderer.invoke('prj:search', query),
   reveal: (rel) => ipcRenderer.send('prj:reveal', rel),
   copyText: (text) => ipcRenderer.send('app:copy-text', text),

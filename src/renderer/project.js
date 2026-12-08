@@ -85,7 +85,7 @@ function warningText(w) {
 // ------------------------------------------------------------------ cards
 function docCard(d, { showFolder = false } = {}) {
   const warn = d.duplicateCode || d.codeMismatch || d.yamlError;
-  return h('button', { class: 'pm-card doc', title: d.path, ondblclick: (e) => e.preventDefault(), onclick: () => api.open(d.path), oncontextmenu: (e) => itemMenu(e, { kind: 'doc', path: d.path }) },
+  return h('button', { class: 'pm-card doc', title: d.path, ondblclick: (e) => e.preventDefault(), onclick: (e) => api.open(d.path, 0, e.metaKey || e.ctrlKey), oncontextmenu: (e) => itemMenu(e, { kind: 'doc', path: d.path }) },
     h('div', { class: 'top' },
       d.code ? h('span', { class: 'code' }, d.code) : null,
       h('span', { class: 'title' }, d.title),
@@ -214,7 +214,7 @@ function renderTable(root) {
   const filters = h('tr', { class: 'filters' }, cols.map((c) => h('th', {},
     h('input', { type: 'search', value: f[c.key] || '', 'aria-label': t('pm.filterBy', { col: c.label }), 'data-key': c.key,
       oninput: (e) => { view.filters[c.key] = e.target.value; renderKeepingFocus(c.key); } }))));
-  const body = h('tbody', {}, rows.map((d) => h('tr', { title: d.path, onclick: () => api.open(d.path), oncontextmenu: (e) => itemMenu(e, { kind: 'doc', path: d.path }) }, cols.map((c) => {
+  const body = h('tbody', {}, rows.map((d) => h('tr', { title: d.path, onclick: (e) => api.open(d.path, 0, e.metaKey || e.ctrlKey), oncontextmenu: (e) => itemMenu(e, { kind: 'doc', path: d.path }) }, cols.map((c) => {
     const v = c.date ? fmtDate(d.mtime) : valueOf(d, c.key);
     if (c.badge) return h('td', {}, statusBadge(v));
     if (c.mono) return h('td', {}, v ? h('span', { class: 'code' }, v) : '', d.codeMismatch || d.duplicateCode ? h('span', { class: 'warn' }, ' ⚠') : null);
@@ -1300,6 +1300,7 @@ async function boot() {
   $('#pm-crumbs').after(pathChip.el);
   document.documentElement.lang = init.lang;
   document.body.classList.toggle('mac', init.platform === 'darwin');
+  document.body.classList.toggle('hosted', new URLSearchParams(location.search).has('hosted'));   // a page in a window with the shell (main/hosts.js)
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   templates = init.templates || [];
   settings = init.settings || {};

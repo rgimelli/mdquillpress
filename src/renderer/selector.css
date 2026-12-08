@@ -1,0 +1,30 @@
+/* Project selector: a popover under the project button, over a veil on the window. */
+html, body.selector { background: transparent; }
+body.selector { display: block; }
+#sel-scrim { position: fixed; left: 0; right: 0; top: 44px; bottom: 0; background: rgba(15, 23, 42, .22); }
+#sel { position: fixed; left: 12px; top: 42px; width: 470px; max-height: calc(100vh - 60px); display: flex; flex-direction: column;
+       background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 40px rgba(15, 23, 42, .25); padding: 8px; }
+body.mac #sel { left: 84px; }
+.sel-search { display: flex; align-items: center; gap: 8px; height: 38px; flex: none; padding: 0 10px; border: 1px solid var(--accent); border-radius: 8px; margin-bottom: 4px; }
+.sel-search svg { width: 16px; height: 16px; fill: none; stroke: var(--fg2); stroke-width: 2; stroke-linecap: round; }
+.sel-search input { flex: 1; border: 0; outline: none; background: none; font: inherit; color: var(--fg); }
+.sel-search kbd { font: 11px var(--mono); color: var(--fg2); }
+#sel-list { overflow-y: auto; min-height: 0; }
+.sel-sec { padding: 10px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--fg2); }
+.sel-sep { height: 1px; background: var(--line); margin: 6px 4px; }
+.sel-row { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 8px;
+           background: none; color: var(--fg); text-align: left; cursor: pointer; font: inherit; }
+.sel-row.hl { background: var(--bg3); }
+.sel-row.cur .ico { color: var(--accent); }
+.sel-row .ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--fg2); }
+.sel-row .txt { flex: 1; min-width: 0; }
+.sel-row .nm { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.sel-row .sub { display: block; font: 11px var(--mono); color: var(--fg2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel-row .meta { display: block; font-size: 12px; color: var(--fg2); margin-top: 1px; }
+.sel-row .warn { color: var(--num); }
+.sel-row.action { height: 34px; padding: 0 10px 0 36px; }
+.sel-row .x { display: none; width: 24px; height: 24px; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: none; color: var(--fg2); cursor: pointer; padding: 0; }
+.sel-row .x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sel-row:hover .x, .sel-row.hl .x { display: inline-flex; }
+.sel-row .x:hover { background: var(--line); color: var(--fg); }
+.sel-none { padding: 10px; color: var(--fg2); }

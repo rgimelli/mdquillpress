@@ -18,7 +18,7 @@ body.mac #sh-top { padding-left: 84px; }
 .sh-mode button.on { background: var(--bg); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .1); cursor: default; }
 .sh-mode button:disabled { opacity: .45; cursor: default; }
 #sh-main { flex: 1; display: flex; min-height: 0; }
-#sh-hole { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--fg2); }
+#sh-hole { flex: 1; background: var(--bg); }
 #sh-rail { width: 264px; flex: none; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--bg2); min-height: 0; }
 .sh-rail-head { height: 40px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 6px 0 14px; }
 .sh-label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--fg2); }
@@ -44,3 +44,23 @@ body.mac #sh-top { padding-left: 84px; }
 .sh-doc:hover .x, .sh-doc.on:hover .x { display: inline-flex; }
 .sh-doc:hover .key { visibility: hidden; }
 .sh-foot { padding: 9px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--fg2); }
+.sh-notice { display: inline-block; margin-left: 8px; padding: 3px 10px; border-radius: 6px; background: var(--sel); color: var(--fg); font-size: 12px; }
+.sh-empty { margin: 4px 16px; color: var(--fg2); font-size: 12px; }
+.sh-foot { display: flex; gap: 8px; align-items: center; }
+.sh-foot .warn { color: var(--num); }
+.sh-foot button { border: 0; background: none; color: var(--link); padding: 0; cursor: pointer; font: inherit; }
+.sh-doc.asleep-doc .name { opacity: .75; }
+/* the compact column (RAIL_COLLAPSED in main/hosts.js) */
+body.compact #sh-rail { width: 56px; }
+body.compact .sh-rail-head { flex-direction: column; height: auto; padding: 8px 0; gap: 2px; }
+body.compact .sh-label, body.compact .sh-count, body.compact .sh-rail-head .sh-grow, body.compact .sh-empty, body.compact .sh-foot { display: none; }
+body.compact #sh-docs { padding: 0 6px 8px; }
+body.compact .sh-doc { padding: 0; height: 40px; display: flex; align-items: center; justify-content: center; }
+body.compact .sh-doc .l1 { justify-content: center; }
+body.compact .sh-doc .name, body.compact .sh-doc .key, body.compact .sh-doc .l2, body.compact .sh-doc .x, body.compact .sh-doc .code { display: none; }
+body.compact .sh-doc .badge { display: inline-flex; }
+.sh-doc .badge { display: none; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 7px; background: var(--bg3);
+                 font: 600 11px var(--mono); color: var(--fg); }
+body.compact .sh-doc .dot { position: absolute; top: 4px; right: 6px; }
+.sh-notice[hidden] { display: none; }
+.sh-foot[hidden], .sh-empty[hidden] { display: none; }

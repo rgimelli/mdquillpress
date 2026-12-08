@@ -161,8 +161,10 @@ inherits them. **Project › Example Project…** copies an example to try.
 ## Creating and opening
 
 **Project › New Project…** turns a folder into a project, **Project › Open Project…** opens one. A
-document of a project shows the project name in the file bar: a click opens the project window,
-with a home page, the folders, a table of every document and a search field (⌘F / Ctrl+F).
+project opens in the window: the project button in the top bar (⌘J / Ctrl+J) switches project, and
+**Project** shows its page, with a home page, the folders, a table of every document and a search
+field (⌘F / Ctrl+F); **Edit** goes back to its documents, listed in the column on the right.
+Documents outside any project are under **No project**.
 
 The project's data live in the hidden folder `.mdquill/` next to the documents, in plain YAML
 files that git can track: `project.yml`, one `folder.yml` per folder and one file per document
@@ -176,7 +178,7 @@ Matter…** a document of a project shows its metadata: grey values are inherite
 from; front matter keys are shown locked. **Move to the project** moves the front matter of the
 file into the project, and the PDF stays the same.
 
-**Project Settings** and **Folder Metadata** (project window) set the values below them;
+**Project Settings** and **Folder Metadata** (project page) set the values below them;
 **Project Settings** also defines your own fields (text, list or date), usable as `{{key}}` in
 templates.
 
@@ -188,7 +190,7 @@ offered. **New Document** proposes the next free code of the folder.
 
 ## Files and folders
 
-In the project window, **New Document** and **New Folder** work in the folder shown; right click
+In the project page, **New Document** and **New Folder** work in the folder shown; right click
 a document or a folder to rename or move it. Their data follow them, and a document open in a
 window keeps working. A file moved outside the app is found again when its content has not
 changed meanwhile; otherwise the home page lists its data as orphaned.

@@ -162,9 +162,11 @@ The full guide is in the app (**Help › Markdown & Template Guide**) and in `sa
 
 **Project › New Project…** turns a folder (empty or not) into a project; **Project › Open
 Project…** opens one, and **Project › Example Project…** copies an example to try. **Project ›
-Projects Home** lists recent projects and documents. In the editor, the button at the left of the
-file name opens the document's project, or the projects home when it has none (**No project**). Next to the documents, a hidden
-folder holds the project's data:
+Projects Home** lists recent projects and documents. Projects open in the same window: the project
+button in the top bar (**Project › Go to Project…**, ⌘J) lists them with the recent ones, and
+**Project / Edit** (⇧⌘H) switches between a project's page and its open documents; **Project ›
+Close Project** closes it. Documents outside any project are under **No project**. Next to the
+documents, a hidden folder holds the project's data:
 
 | File | Content |
 | --- | --- |

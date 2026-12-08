@@ -3,7 +3,7 @@ import { Menu } from 'electron';
 import path from 'node:path';
 import { LANGUAGES } from '../shared/i18n.js';
 
-export function buildMenu({ t, isMac, recent, recentProjects = [], settings, templates, actions }) {
+export function buildMenu({ t, isMac, recent, recentProjects = [], settings, templates, windows = [], actions }) {
   const send = (cmd, arg) => () => actions.send(cmd, arg);
   const item = (label, accelerator, click, extra = {}) => ({ label, accelerator, click, ...extra });
 
@@ -62,7 +62,10 @@ export function buildMenu({ t, isMac, recent, recentProjects = [], settings, tem
     {
       label: t('menu.project'),
       submenu: [
-        item(t('menu.projectsHome'), 'Shift+CmdOrCtrl+H', actions.home),
+        item(t('menu.chooseProject'), 'CmdOrCtrl+J', actions.chooseProject),
+        item(t('menu.toggleMode'), 'Shift+CmdOrCtrl+H', actions.toggleMode),
+        item(t('menu.projectsHome'), undefined, actions.home),
+        item(t('menu.closeProject'), undefined, actions.closeProject),
         { type: 'separator' },
         item(t('menu.newProject'), undefined, actions.newProject),
         item(t('menu.openProject'), 'Alt+Shift+CmdOrCtrl+O', () => actions.openProject()),
@@ -156,7 +159,18 @@ export function buildMenu({ t, isMac, recent, recentProjects = [], settings, tem
         { role: 'minimize', label: t('menu.minimize') }, { role: 'zoom', label: t('menu.zoom') },
         { type: 'separator' },
         item(t('menu.previousDoc'), 'Ctrl+Tab', actions.previousDoc),
-        ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => item(t('menu.showDoc', { n }), `Alt+CmdOrCtrl+${n}`, () => actions.showDoc(n))),
+        // ⌘1–6 are the headings and ⌥⌘1–3 the views: the documents take ⌃1–9 (Alt+1–9 elsewhere)
+        ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => item(t('menu.showDoc', { n }), `${isMac ? 'Ctrl' : 'Alt'}+${n}`, () => actions.showDoc(n))),
+        item(t('menu.toggleRail'), 'Shift+CmdOrCtrl+D', actions.toggleRail, { type: 'checkbox', checked: !!settings.railCollapsed }),
+        { type: 'separator' },
+        item(t('menu.newWindow'), 'Alt+CmdOrCtrl+N', actions.newWindow),
+        item(t('menu.docInNewWindow'), undefined, actions.docInNewWindow),
+        // F7: the projects open in each window
+        ...windows.flatMap(({ host, workspaces }, i) => [
+          { type: 'separator' },
+          ...(windows.length > 1 ? [{ label: t('menu.windowN', { n: i + 1 }), enabled: false }] : []),
+          ...workspaces.map((w) => ({ label: w.name, type: 'checkbox', checked: w.current, click: () => actions.showWorkspace(host, w.key) })),
+        ]),
         ...(isMac ? [{ type: 'separator' }, { role: 'front', label: t('menu.front') }] : []),
       ],
     },

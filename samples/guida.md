@@ -161,9 +161,10 @@ provare.
 ## Creare e aprire
 
 **Progetto › Nuovo progetto…** trasforma una cartella in progetto, **Progetto › Apri progetto…** ne apre
-uno. Un documento di un progetto mostra il nome del progetto nella barra del file: un clic apre la
-finestra progetto, con una home, le cartelle, una tabella di tutti i documenti e un campo di
-ricerca (⌘F / Ctrl+F).
+uno. Il progetto si apre nella finestra: il pulsante del progetto nella barra in alto (⌘J / Ctrl+J)
+cambia progetto, e **Progetto** mostra la sua pagina, con una home, le cartelle, una tabella di
+tutti i documenti e un campo di ricerca (⌘F / Ctrl+F); **Modifica** torna ai suoi documenti,
+elencati nella colonna a destra. I documenti fuori da ogni progetto stanno in **Senza progetto**.
 
 I dati del progetto stanno nella cartella nascosta `.mdquill/` accanto ai documenti, in file YAML
 semplici che git può tracciare: `project.yml`, un `folder.yml` per cartella e un file per
@@ -177,7 +178,7 @@ un documento di un progetto mostra i suoi metadati: i valori in grigio sono ered
 dove; le chiavi del front matter compaiono bloccate. **Sposta nel progetto** trasferisce il front
 matter del file nel progetto, e il PDF resta uguale.
 
-**Impostazioni progetto** e **Metadati della cartella** (finestra progetto) impostano i valori che
+**Impostazioni progetto** e **Metadati della cartella** (pagina del progetto) impostano i valori che
 valgono sotto di loro; **Impostazioni progetto** definisce anche i vostri campi (testo, elenco o
 data), usabili come `{{chiave}}` nei template.
 
@@ -190,8 +191,8 @@ cartella.
 
 ## File e cartelle
 
-Nella finestra progetto, **Nuovo documento** e **Nuova cartella** agiscono nella cartella
+Nella pagina del progetto, **Nuovo documento** e **Nuova cartella** agiscono nella cartella
 visualizzata; con il tasto destro su un documento o una cartella si rinomina o si sposta. I loro
-dati li seguono, e un documento aperto in una finestra continua a funzionare. Un file spostato
+dati li seguono, e un documento aperto continua a funzionare. Un file spostato
 fuori dall’app viene ritrovato se nel frattempo il contenuto non è cambiato; altrimenti la home
 segnala i suoi dati come orfani.

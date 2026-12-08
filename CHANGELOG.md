@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- **One window.** Projects and documents no longer open in windows of their own: one window holds
+  the projects open, each with its page (home, folders, table, history) and its documents.
+  - The **column on the right** lists the open documents of the project shown: a click shows one,
+    ⌃1…⌃9 (Alt+1…9 on Windows and Linux) the first nine, ⌃Tab the one before; drag to reorder;
+    a dot marks unsaved changes. ⇧⌘D makes it compact.
+  - The **project button** in the top bar (⌘J) lists the projects of the window, those of other
+    windows and the recent ones, to switch, open, create or close a project. **Project / Edit**
+    (⇧⌘H) switches between a project's page and its documents.
+  - Files outside any project are under **No project**; a file of a project opened from the Finder
+    or Explorer goes to its project. Right click a document to open it in a new window, move it
+    into a project or make its folder a project.
+  - ⌘W closes the document (on a project's page, the project); ⇧⌘W the window.
+  - Windows, projects and documents come back at the next start; projects not used for a day stay
+    in the recent ones. Documents of projects not shown for ten minutes are unloaded to save memory.
+
 ## 2.0.3 — 2026-12-07
 
 - **macOS: no Keychain prompt at start.** The project window asked whether tokens could be

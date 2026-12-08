@@ -33,7 +33,13 @@ and GitHub's `> [!NOTE]`), math (KaTeX), diagrams (Mermaid), page breaks (`\newp
 ## Files
 
 - New, Open, Recent, Save, Save As, **autosave**, reload when the file changes on disk, a warning
-  before losing changes, one window per document.
+  before losing changes.
+- **One window.** The open documents of the project shown are in the column on the right: a click
+  shows one, ⌃1…⌃9 (Alt+1…9 on Windows and Linux) the first nine, ⌃Tab the one before, ⌘W closes it;
+  drag to reorder, right click to open it in a new window or move it into a project. ⇧⌘D makes the
+  column compact. The **project button** in the top bar (⌘J) switches project, and **Project / Edit**
+  (⇧⌘H) switches between the project's page and its documents. Files outside any project are under
+  **No project**. The windows, projects and documents open come back at the next start.
 - The **path bar** beside the name: click to copy the path, ↗ to show it in Finder or Explorer.
 - Double click a `.md` file to open it; command line export:
   `mdquillpress --export file.md [--out file.pdf] [--template id]`.
