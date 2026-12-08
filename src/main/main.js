@@ -1,5 +1,5 @@
 // mdQuillPress main process: document windows, files, menus, settings, templates and PDF export.
-import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, nativeTheme, safeStorage, shell, systemPreferences } from 'electron';
+import { app, BaseWindow, BrowserWindow, WebContentsView, clipboard, dialog, ipcMain, Menu, nativeImage, nativeTheme, safeStorage, shell, systemPreferences } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,6 +19,7 @@ import { findGit } from './git-binary.js';
 import { createSync } from './sync.js';
 import { createLibraries } from './libraries.js';
 import { projectLog } from './history.js';
+import { Host } from './hosts.js';
 
 const MD_EXT = /\.(md|markdown|mdown|mkd|mkdn|mdwn|txt)$/i;
 const isMac = process.platform === 'darwin';
@@ -171,14 +172,14 @@ function startApp() {
     const files = filesFromArgv(argv.slice(1), cwd);
     if (files.length) { if (ready) openPaths(files); else pendingOpen.push(...files); }
     else if (ready) {   // still starting: the start window is on its way
-      const w = BrowserWindow.getAllWindows().find((x) => x !== splash && x !== aboutWin);
+      const w = BaseWindow.getAllWindows().find((x) => x !== splash && x !== aboutWin);
       if (w) { if (w.isMinimized()) w.restore(); w.focus(); } else openStartWindow();
     }
   });
   app.on('window-all-closed', () => { if (!isMac) app.quit(); });
   app.on('before-quit', () => { quitting = true; });
   // macOS can send activate before ready (a click on the Dock icon while starting): no window yet then
-  app.on('activate', () => { if (ready && !BrowserWindow.getAllWindows().length) openStartWindow(); });
+  app.on('activate', () => { if (ready && !BaseWindow.getAllWindows().length) openStartWindow(); });
 
   app.whenReady().then(() => {
     templates.migrate();
@@ -254,11 +255,11 @@ let aboutWin = null;
 function showAbout() {
   if (splash && !splash.isDestroyed()) return;            // the launch picture is already up
   if (aboutWin && !aboutWin.isDestroyed()) { aboutWin.focus(); return; }
-  const parent = BrowserWindow.getFocusedWindow();
+  const parent = BaseWindow.getFocusedWindow();
   aboutWin = new BrowserWindow({
     width: 720, height: 440, frame: false, transparent: true, resizable: false, minimizable: false, maximizable: false,
     fullscreenable: false, skipTaskbar: true, center: true, show: false, hasShadow: true, title: t('menu.about'),
-    ...(parent && !isMac ? { parent } : {}),
+    ...(parent && !isMac && parent instanceof BrowserWindow ? { parent } : {}),
     webPreferences: { sandbox: true, contextIsolation: true },
   });
   const pkg = require_pkg();
@@ -360,6 +361,9 @@ function sendProjectContext(state) {
     state.win.webContents.send('doc:project', { ...ctx, filePath: state.filePath });
     // into or out of a project (save as, move): its templates come or go
     if (before !== state.projectRoot) state.win.webContents.send('templates:changed', templateList(state.projectRoot));
+    // saved into or out of a project: the document goes to that project's window
+    if (state.filePath && state.host && hostKey(state) !== state.host.key) placeInHost(state, hostKey(state));
+    else refreshHost(state.host);
   }
   syncProjectWatchers();
 }
@@ -387,17 +391,20 @@ function applyTheme() {
 function windowProjectRoot(win) {
   if (!win || win.isDestroyed()) return null;
   if (win === templatesWin) return templatesRoot;
+  const h = hostOfWindow(win);
+  if (h) return h.key || null;
+  if (!win.webContents) return null;
   const d = docs.get(win.webContents.id);
   if (d) return d.projectRoot || (d.view?.filePath ? project.findProjectRoot(d.view.filePath) : null);
   return [...projectWindows].find(([, w]) => w === win)?.[0] || null;
 }
-const senderProjectRoot = (e) => windowProjectRoot(BrowserWindow.fromWebContents(e.sender));
+const senderProjectRoot = (e) => { const d = docs.get(e.sender.id); return d ? docRoot(d) : windowProjectRoot(winOf(e.sender)); };
 const templateList = (root) => templates.listTemplates(lang(), root);
 
 // The Templates menu lists the templates of the focused window's project: rebuilt when that changes.
 let menuRoot = null;
 function setMenu() {
-  menuRoot = windowProjectRoot(BrowserWindow.getFocusedWindow());
+  menuRoot = focusedRoot();
   Menu.setApplicationMenu(buildMenu({ t, isMac, recent: getSettings().recent, recentProjects: getSettings().recentProjects, settings: getSettings(),
     templates: templateList(menuRoot), actions }));
 }
@@ -409,35 +416,33 @@ export function refreshMenu() {
 }
 
 // ---------------------------------------------------------------- windows
-function createDocWindow({ filePath = null, content = '', readOnly = false, title = null, view = null } = {}) {
-  const focused = BrowserWindow.getFocusedWindow();
-  const win = new BrowserWindow({
-    width: 1280, height: 860, minWidth: 640, minHeight: 400, show: false,
-    title: 'mdQuillPress',
-    ...(isMac ? {} : { icon: appIcon() }),
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1e1f22' : '#ffffff',
-    ...(focused ? { x: focused.getBounds().x + 28, y: focused.getBounds().y + 28 } : {}),
-    titleBarStyle: isMac ? 'hiddenInset' : 'default',
-    webPreferences: { preload: path.join(app.getAppPath(), 'dist/preload/preload.js'),
-                      sandbox: true, contextIsolation: true, spellcheck: true },
-  });
-  const state = { win, filePath, content, readOnly, title, view, dirty: false, lastDisk: content, force: false,
+/**
+ * A document: a view in the window of its project (hosts.js), or in the window of the documents
+ * outside any project. `key` chooses the window instead (a new document from a project's window).
+ */
+function createDocWindow({ filePath = null, content = '', readOnly = false, title = null, view = null, key } = {}) {
+  const wcv = new WebContentsView({ webPreferences: { preload: path.join(app.getAppPath(), 'dist/preload/preload.js'),
+                                                      sandbox: true, contextIsolation: true, spellcheck: true } });
+  wcv.setBackgroundColor(background());
+  const wc = wcv.webContents;
+  const id = wc.id;
+  const state = { id, wc, wcv, host: null, filePath, content, readOnly, title, view, dirty: false, lastDisk: content, force: false,
                   projectRoot: filePath ? project.findProjectRoot(filePath) : null };
-  docs.set(win.webContents.id, state);
+  state.win = docWindow(state);
+  docs.set(id, state);
   syncProjectWatchers();
   if (filePath) watch(state);
 
-  win.webContents.setWindowOpenHandler(({ url }) => { openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e) => e.preventDefault());
-  win.once('ready-to-show', () => reveal(win));
-  win.on('close', (e) => onClose(e, state));
+  wc.setWindowOpenHandler(({ url }) => { openExternal(url); return { action: 'deny' }; });
+  wc.on('will-navigate', (e) => e.preventDefault());
+  wc.on('destroyed', () => { unwatch(state); docs.delete(id); syncProjectWatchers(); refreshHost(state.host); });
   const shot = argValue(process.argv, '--screenshot');   // development aid: capture the window and quit
   if (shot) {
-    if (process.argv.includes('--with-frontmatter')) win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.send('menu', 'frontMatter'), 2500));
+    if (process.argv.includes('--with-frontmatter')) wc.once('did-finish-load', () => setTimeout(() => wc.send('menu', 'frontMatter'), 2500));
     const script = !app.isPackaged && argValue(process.argv, '--run-js');   // development aid, never in a packaged app
-    if (script) win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.executeJavaScript(fs.readFileSync(script, 'utf8')).catch((err) => console.error(err)), 3200));
-    win.webContents.once('did-finish-load', () => setTimeout(async () => {
-      fs.writeFileSync(shot, (await win.webContents.capturePage()).toPNG());
+    if (script) wc.once('did-finish-load', () => setTimeout(() => wc.executeJavaScript(fs.readFileSync(script, 'utf8')).catch((err) => console.error(err)), 3200));
+    wc.once('did-finish-load', () => setTimeout(async () => {
+      await captureHost(state.host, shot);
       state.force = true;
       app.exit(0);
     }, Number(argValue(process.argv, '--screenshot-delay')) || 4000));
@@ -445,18 +450,208 @@ function createDocWindow({ filePath = null, content = '', readOnly = false, titl
   const viewShot = view && !app.isPackaged && argValue(process.argv, '--screenshot-view');   // development aid: a version window
   if (viewShot) {
     const js = argValue(process.argv, '--run-js-view');
-    if (js) win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.executeJavaScript(fs.readFileSync(js, 'utf8')).catch((err) => console.error(err)), 2000));
-    win.webContents.once('did-finish-load', () => setTimeout(async () => {
-      fs.writeFileSync(viewShot, (await win.webContents.capturePage()).toPNG());
+    if (js) wc.once('did-finish-load', () => setTimeout(() => wc.executeJavaScript(fs.readFileSync(js, 'utf8')).catch((err) => console.error(err)), 2000));
+    wc.once('did-finish-load', () => setTimeout(async () => {
+      fs.writeFileSync(viewShot, (await wc.capturePage()).toPNG());
       app.exit(0);
     }, Number(argValue(process.argv, '--screenshot-delay')) || 4000));
   }
-  const id = win.webContents.id;
-  win.on('closed', () => { unwatch(state); docs.delete(id); syncProjectWatchers(); });
-  if (filePath) { win.setRepresentedFilename(filePath); }
-  if (view) win.setTitle(title || 'mdQuillPress');
-  win.loadFile(path.join(app.getAppPath(), 'dist/renderer/index.html'));
-  return win;
+  placeInHost(state, key ?? hostKey(state));
+  wc.loadFile(path.join(app.getAppPath(), 'dist/renderer/index.html'), { query: { hosted: '1' } });
+  return state.win;
+}
+
+// ---------------------------------------------------------------- windows: one per project
+// A window (hosts.js) holds the open documents of one project; key '' holds those outside any project.
+const hosts = new Map();   // key -> Host
+const background = () => (nativeTheme.shouldUseDarkColors ? '#1e1f22' : '#ffffff');
+const docRoot = (d) => d.projectRoot || (d.view?.filePath ? project.findProjectRoot(d.view.filePath) : null);
+const hostKey = (d) => docRoot(d) || '';
+const hostOfWindow = (w) => (w ? [...hosts.values()].find((h) => h.win === w) || null : null);
+const focusedHost = () => hostOfWindow(BaseWindow.getFocusedWindow());
+const projectName = (root) => { try { return project.readProject(root).name; } catch { return path.basename(root); } };
+
+/**
+ * What the rest of main.js calls a document's window (`state.win`): closing it closes the document,
+ * focusing it shows the document in its window.
+ */
+function docWindow(state) {
+  return {
+    get webContents() { return state.wc; },
+    isDestroyed: () => state.wc.isDestroyed(),
+    close: () => closeDoc(state),
+    focus: () => {
+      const h = state.host;
+      if (!h || h.isDestroyed()) return;
+      h.activate(state.id);
+      if (h.win.isMinimized()) h.win.restore();
+      h.win.focus();
+    },
+    setRepresentedFilename: () => refreshHost(state.host),
+    setDocumentEdited: () => refreshHost(state.host),
+    setTitle: () => refreshHost(state.host),
+  };
+}
+
+/** The window a dialog of the document belongs to. */
+const parentOf = (s) => s.host.win;
+
+/** The window around a webContents: the window of a document view or of a shell, or its own BrowserWindow. */
+function winOf(wc) {
+  const d = docs.get(wc.id);
+  if (d) return d.host?.win || null;
+  const h = [...hosts.values()].find((x) => x.shell.webContents === wc);
+  return h ? h.win : BrowserWindow.fromWebContents(wc);
+}
+
+/** The document shown in a window, or the document of an old-style window; null for the others. */
+function docOfWindow(w) {
+  if (!w) return null;
+  const h = hostOfWindow(w);
+  if (h) return docs.get(h.active) || null;
+  return w.webContents ? docs.get(w.webContents.id) || null : null;
+}
+
+/** Where menu commands go: the document shown in the focused window, or the focused BrowserWindow. */
+function focusedContents() {
+  const h = focusedHost();
+  if (h) return docs.get(h.active)?.wc || null;
+  return BrowserWindow.getFocusedWindow()?.webContents || null;
+}
+
+/** The project of the focused window: its documents' project, or the project window's. */
+function focusedRoot() {
+  const h = focusedHost();
+  if (h) return h.key || null;
+  return windowProjectRoot(BrowserWindow.getFocusedWindow());
+}
+
+function hostFor(key) {
+  const open = hosts.get(key);
+  if (open && !open.isDestroyed()) return open;
+  const near = BaseWindow.getFocusedWindow();
+  const b = near && !near.isDestroyed() ? near.getBounds() : null;
+  const h = new Host({
+    key, title: key ? projectName(key) : t('shell.noProject'), isMac, icon: appIcon(), background: background(),
+    shellHtml: path.join(app.getAppPath(), 'dist/renderer/shell.html'),
+    shellPreload: path.join(app.getAppPath(), 'dist/preload/shell-preload.js'),
+    position: b ? { x: b.x + 28, y: b.y + 28 } : null,
+    onFocus: () => setMenu(),
+    onActivate: (x) => { refreshHost(x); setMenu(); },
+    onClose: onHostClose,
+    onClosed: (x) => {
+      if (hosts.get(x.key) === x) hosts.delete(x.key);
+      for (const v of x.views.values()) if (!v.webContents.isDestroyed()) v.webContents.close();
+      if (!x.shell.webContents.isDestroyed()) x.shell.webContents.close();
+      refreshAllHosts();
+    },
+  });
+  hosts.set(key, h);
+  refreshAllHosts();
+  return h;
+}
+
+/** Puts the document in the window of `key` (opened if needed) and shows it there. */
+function placeInHost(state, key) {
+  const old = state.host;
+  if (old && old.key === key && !old.isDestroyed()) return;
+  if (old) {
+    old.remove(state.id);
+    if (!old.isDestroyed()) { if (old.views.size) refreshHost(old); else old.win.close(); }
+  }
+  const h = hostFor(key);
+  state.host = h;
+  h.add(state.id, state.wcv);
+  h.activate(state.id);
+  if (h.win.isVisible()) h.win.focus();
+  else if (old) h.win.show();
+  else state.wc.once('did-finish-load', () => { if (!h.isDestroyed() && !h.win.isVisible()) reveal(h.win); });
+}
+
+/** Closes a document; with changes not saved, asks first. */
+function closeDoc(state) {
+  if (state.wc.isDestroyed()) return;
+  if (state.dirty && !state.force) { askClose(state); return; }
+  const h = state.host;
+  h?.remove(state.id);
+  state.wc.close();
+  if (h && !h.isDestroyed()) { if (h.views.size) refreshHost(h); else h.win.close(); }
+}
+
+/**
+ * Asks what to do with a document's changes before closing it: 'closed', 'saving' (the document
+ * saves and closes itself) or 'cancel'.
+ */
+async function askClose(state) {
+  if (state.asking) return 'cancel';      // already asking (a quit that came again)
+  state.asking = true;
+  state.win.focus();
+  const name = state.filePath ? path.basename(state.filePath) : t('app.untitled');
+  const { response } = await dialog.showMessageBox(parentOf(state), {
+    type: 'warning', message: t('dlg.unsaved', { name }), detail: t('dlg.unsavedDetail'),
+    buttons: [t('dlg.save'), t('dlg.dontSave'), t('dlg.cancel')], defaultId: 0, cancelId: 2,
+  }).finally(() => { state.asking = false; });
+  if (response === 1) { state.force = true; closeDoc(state); return 'closed'; }
+  if (response === 0) { state.wc.send('doc:save-and-close'); return 'saving'; }
+  return 'cancel';
+}
+
+/** Closing a window: one question per document with changes, then the window closes (and the app quits, if it was quitting). */
+function onHostClose(host, e) {
+  if (host.closing) return;
+  const dirty = host.order.map((id) => docs.get(id)).filter((d) => d && d.dirty && !d.force);
+  if (!dirty.length) { host.closing = true; return; }
+  e.preventDefault();
+  closeDocsThenHost(host, dirty);
+}
+
+async function closeDocsThenHost(host, dirty) {
+  const wasQuitting = quitting;
+  for (const d of dirty) {
+    if (d.wc.isDestroyed() || !d.dirty) continue;
+    const r = await askClose(d);
+    if (r === 'cancel') { quitting = false; return; }
+    if (r === 'saving') await new Promise((resolve) => d.wc.once('destroyed', resolve));
+  }
+  if (!host.isDestroyed()) { host.closing = true; host.win.close(); }
+  if (wasQuitting) app.quit();
+}
+
+/** What a document looks like in the column of its window. */
+function docItem(d) {
+  const root = d.host?.key || null;
+  const rel = root && d.filePath ? path.relative(root, d.filePath) : null;
+  const code = rel ? project.recordFor(root, rel.split(path.sep).join('/'))?.doc?.code || '' : '';
+  const name = d.view ? viewTitle(d.view) : d.filePath ? path.basename(d.filePath) : d.title || t('app.untitled');
+  const dir = !d.filePath ? '' : rel ? path.dirname(rel).split(path.sep).join('/').replace(/^\.$/, '') : tildify(path.dirname(d.filePath));
+  return { id: d.id, name, code, dir, path: d.filePath || '', dirty: !!d.dirty, readOnly: !!d.readOnly };
+}
+const tildify = (p) => { const home = os.homedir(); return p === home || p.startsWith(home + path.sep) ? `~${p.slice(home.length)}` : p; };
+
+/** Sends the shell of a window what it shows; title, edited mark and represented file follow the shown document. */
+function refreshHost(host) {
+  if (!host || host.isDestroyed()) return;
+  const items = host.order.map((id) => docs.get(id)).filter(Boolean).map(docItem);
+  const shown = docs.get(host.active);
+  const name = host.key ? projectName(host.key) : null;
+  const where = name || t('shell.noProject');
+  host.win.setTitle(shown ? `${docItem(shown).name} — ${where}` : where);
+  if (isMac) {
+    host.win.setRepresentedFilename(shown?.filePath || '');
+    host.win.setDocumentEdited(!!shown?.dirty);
+  }
+  const others = [...hosts.values()].filter((h) => h !== host && !h.isDestroyed())
+    .map((h) => ({ key: h.key, name: h.key ? projectName(h.key) : null, open: h.views.size }));
+  host.send({ project: host.key ? { root: host.key, name } : null, items, active: host.active, others,
+              lang: lang(), platform: process.platform, dark: nativeTheme.shouldUseDarkColors });
+}
+const refreshAllHosts = () => { for (const h of hosts.values()) refreshHost(h); };
+
+/** Pictures of a window (development aid): the shown document at `file`, the shell beside it (-shell.png). */
+async function captureHost(host, file) {
+  const v = host.views.get(host.active);
+  if (v) fs.writeFileSync(file, (await v.webContents.capturePage()).toPNG());
+  fs.writeFileSync(file.replace(/\.png$/i, '') + '-shell.png', (await host.shell.webContents.capturePage()).toPNG());
 }
 
 const stateOf = (e) => docs.get(e.sender.id);
@@ -470,12 +665,13 @@ function openPaths(paths, fromWin) {
     let content;
     try { content = fs.readFileSync(p, 'utf8'); }
     catch (e) { dialog.showErrorBox(t('dlg.openFailed'), `${p}\n\n${e.message}`); continue; }
-    const target = fromWin && docs.get(fromWin.webContents.id);
-    if (target && !target.filePath && !target.dirty && !target.readOnly && !target.content) {
+    const target = docOfWindow(fromWin);
+    // an empty new document takes the file, when the file belongs in its window
+    if (target && !target.filePath && !target.dirty && !target.readOnly && !target.content && !target.view
+        && target.host?.key === (project.findProjectRoot(p) || '')) {
       Object.assign(target, { filePath: p, content, lastDisk: content, dirty: false });
       watch(target);
-      fromWin.setRepresentedFilename(p);
-      fromWin.webContents.send('doc:load', { filePath: p, content });
+      target.wc.send('doc:load', { filePath: p, content });
       sendProjectContext(target);
     } else {
       createDocWindow({ filePath: p, content });
@@ -483,20 +679,6 @@ function openPaths(paths, fromWin) {
     addRecent(p);
   }
   refreshMenu();
-}
-
-async function onClose(e, state) {
-  if (!state.dirty || state.force) return;
-  e.preventDefault();
-  if (state.asking) return;      // already asking (a quit that came again)
-  state.asking = true;
-  const name = state.filePath ? path.basename(state.filePath) : t('app.untitled');
-  const { response } = await dialog.showMessageBox(state.win, {
-    type: 'warning', message: t('dlg.unsaved', { name }), detail: t('dlg.unsavedDetail'),
-    buttons: [t('dlg.save'), t('dlg.dontSave'), t('dlg.cancel')], defaultId: 0, cancelId: 2,
-  }).finally(() => { state.asking = false; });
-  if (response === 1) { state.force = true; state.win.close(); }
-  else if (response === 0) state.win.webContents.send('doc:save-and-close');
 }
 
 // ---------------------------------------------------------------- external changes
@@ -523,7 +705,7 @@ function unwatch(state) {
 async function onChangedOnDisk(state, content) {
   if (state.win.isDestroyed()) return;
   if (!state.dirty) { state.win.webContents.send('doc:load', { filePath: state.filePath, content, keepView: true }); return; }
-  const { response } = await dialog.showMessageBox(state.win, {
+  const { response } = await dialog.showMessageBox(parentOf(state), {
     type: 'question', message: t('dlg.changedOnDisk', { name: path.basename(state.filePath) }),
     detail: t('dlg.changedDetail'), buttons: [t('dlg.reload'), t('dlg.keep')], defaultId: 1, cancelId: 1,
   });
@@ -575,14 +757,19 @@ async function copyExampleProject(parent) {
   return dst;
 }
 
+/** Every page of the app: windows, document views and shells. */
+function allContents() {
+  return [...BrowserWindow.getAllWindows().filter((w) => w.webContents).map((w) => w.webContents),
+    ...[...docs.values()].map((d) => d.wc), ...[...hosts.values()].map((h) => h.shell.webContents)].filter((wc) => !wc.isDestroyed());
+}
 function broadcast(channel, payload) {
-  for (const w of BrowserWindow.getAllWindows()) w.webContents.send(channel, payload);
+  for (const wc of allContents()) wc.send(channel, payload);
 }
 
 let templatesWin = null;
 let templatesRoot = null;   // the project whose templates the manager shows with the global ones
 /** Opens the template manager on the project of the window that asks for it (`root`). */
-function openTemplateManager(selectId, root = windowProjectRoot(BrowserWindow.getFocusedWindow())) {
+function openTemplateManager(selectId, root = focusedRoot()) {
   if (templatesWin && !templatesWin.isDestroyed()) {
     if (root !== templatesRoot) {
       templatesRoot = root;
@@ -702,7 +889,7 @@ async function openProjectAt(dir, parent) {
 }
 
 async function chooseProject({ create }) {
-  const parent = BrowserWindow.getFocusedWindow();
+  const parent = BaseWindow.getFocusedWindow();
   const r = await dialog.showOpenDialog(parent, {
     title: t(create ? 'pm.newTitle' : 'pm.openTitle'), buttonLabel: t(create ? 'pm.createProject' : 'pm.open'),
     properties: ['openDirectory', 'createDirectory'],
@@ -870,7 +1057,7 @@ ipcMain.handle('prj:move', (e, rel, change) => {
   return { rel: to };
 });
 ipcMain.handle('prj:item-menu', (e, item) => new Promise((resolve) => {
-  const win = BrowserWindow.fromWebContents(e.sender);
+  const win = winOf(e.sender);
   const pick = (id) => () => resolve(id);
   const isFolder = item?.kind === 'folder';
   if (item?.kind === 'image') {
@@ -919,7 +1106,7 @@ ipcMain.on('doc:show-project', (e) => { const s = stateOf(e); if (s?.projectRoot
 // ---- application commands from the project and home windows (rail, home page buttons)
 ipcMain.handle('prj:home', (e) => (projectRootOf(e) ? null : homeListing()));
 ipcMain.handle('prj:app', async (e, action, arg) => {
-  const from = BrowserWindow.fromWebContents(e.sender);
+  const from = winOf(e.sender);
   const fromHome = from && from === homeWin;
   let opened = null;
   switch (action) {
@@ -931,7 +1118,7 @@ ipcMain.handle('prj:app', async (e, action, arg) => {
     case 'exampleProject': opened = await copyExampleProject(from); break;
     case 'forgetProject':
       setSettings({ recentProjects: getSettings().recentProjects.filter((r) => r !== arg) }); refreshMenu(); break;
-    case 'newDoc': createDocWindow(); break;
+    case 'newDoc': createDocWindow({ key: projectRootOf(e) || '' }); break;
     case 'openDoc': await openDialog(from); break;
     case 'openRecent': if (getSettings().recent.includes(arg) && fs.existsSync(arg)) openPaths([arg]); break;
     case 'forgetDoc': setSettings({ recent: getSettings().recent.filter((r) => r !== arg) }); refreshMenu(); break;
@@ -950,29 +1137,39 @@ const actions = {
   t,
   newProject: () => chooseProject({ create: true }),
   home: () => openHomeWindow(),
-  openProject: (root) => (root ? openProjectAt(root, BrowserWindow.getFocusedWindow()) : chooseProject({ create: false })),
+  openProject: (root) => (root ? openProjectAt(root, BaseWindow.getFocusedWindow()) : chooseProject({ create: false })),
   clearRecentProjects: () => { setSettings({ recentProjects: [] }); refreshMenu(); },
-  newDoc: () => createDocWindow(),
+  newDoc: () => createDocWindow({ key: focusedRoot() || '' }),
+  closeDoc: () => {
+    const h = focusedHost();
+    if (h) { const d = docs.get(h.active); if (d) d.win.close(); else h.win.close(); }
+    else BaseWindow.getFocusedWindow()?.close();
+  },
+  closeWindow: () => BaseWindow.getFocusedWindow()?.close(),
+  showDoc: (n) => { const h = focusedHost(); const id = h?.order[n - 1]; if (id !== undefined) h.activate(id); },
+  previousDoc: () => { const h = focusedHost(); const id = h?.previous(); if (id != null) h.activate(id); },
   newFromTemplate: () => {
     const w = BrowserWindow.getFocusedWindow();
-    if (w && w !== templatesWin && (docs.has(w.webContents.id) || [...projectWindows.values()].includes(w) || w === homeWin)) w.webContents.send('menu', 'newFromTemplate');
+    const wc = focusedContents();
+    if (focusedHost() && wc) wc.send('menu', 'newFromTemplate');
+    else if (w && w !== templatesWin && ([...projectWindows.values()].includes(w) || w === homeWin)) w.webContents.send('menu', 'newFromTemplate');
     else if (homeWin && !homeWin.isDestroyed()) { openHomeWindow(); homeWin.webContents.send('menu', 'newFromTemplate'); }
     else {
       const h = openHomeWindow();
       h.webContents.once('did-finish-load', () => setTimeout(() => { if (!h.isDestroyed()) h.webContents.send('menu', 'newFromTemplate'); }, 800));
     }
   },
-  saveAsTemplate: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu', 'saveAsTemplate'),
-  open: () => openDialog(BrowserWindow.getFocusedWindow()),
-  openRecent: (p) => openPaths([p], BrowserWindow.getFocusedWindow()),
+  saveAsTemplate: () => focusedContents()?.send('menu', 'saveAsTemplate'),
+  open: () => openDialog(BaseWindow.getFocusedWindow()),
+  openRecent: (p) => openPaths([p], BaseWindow.getFocusedWindow()),
   clearRecent: () => { setSettings({ recent: [] }); app.clearRecentDocuments(); refreshMenu(); },
-  send: (cmd, arg) => BrowserWindow.getFocusedWindow()?.webContents.send('menu', cmd, arg),
+  send: (cmd, arg) => focusedContents()?.send('menu', cmd, arg),
   manageTemplates: () => openTemplateManager(),
   openTemplatesFolder: () => { fs.mkdirSync(templates.userDir(), { recursive: true }); shell.openPath(templates.userDir()); },
   setSetting: (patch) => applySettings(patch),
   licenses: () => openBundled('THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.md'),
   guide: () => openBundled(`samples/${lang() === 'it' ? 'guida' : 'guide'}.md`, null),
-  exampleProject: () => copyExampleProject(BrowserWindow.getFocusedWindow()),
+  exampleProject: () => copyExampleProject(BaseWindow.getFocusedWindow()),
   cloneProject: () => {          // the dialog is the home page's: open it there
     const fresh = !(homeWin && !homeWin.isDestroyed());
     const w = openHomeWindow();
@@ -994,6 +1191,7 @@ function applySettings(patch) {
   if ('language' in patch) for (const w of [templatesWin, aboutWin]) if (w && !w.isDestroyed()) w.webContents.reload();
   if ('language' in patch) syncSystemLanguage();
   broadcast('settings:changed', s);
+  if ('theme' in patch || 'language' in patch) refreshAllHosts();
   refreshMenu();
   return s;
 }
@@ -1014,7 +1212,7 @@ ipcMain.handle('doc:save', async (e, { content, saveAs }) => {
   if (!s) return null;
   let target = s.filePath;
   if (saveAs || !target || s.readOnly) {
-    const r = await dialog.showSaveDialog(s.win, {
+    const r = await dialog.showSaveDialog(parentOf(s), {
       defaultPath: target || path.join(app.getPath('documents'), `${s.title && !s.readOnly ? s.title : t('app.untitled')}.md`),
       filters: [{ name: t('dlg.markdown'), extensions: ['md', 'markdown'] }],
     });
@@ -1079,7 +1277,7 @@ const verOp = (fn) => async (e, arg) => {
   try {
     const r = await fn(s, arg);
     if (r?.content !== undefined) verReload(s, r.content);
-    if (r?.warning) dialog.showMessageBox(s.win, { type: 'warning', message: r.warning });
+    if (r?.warning) dialog.showMessageBox(parentOf(s), { type: 'warning', message: r.warning });
     if (r?.state) {
       if (s.projectRoot) sendProjectContext(s);
       s.win.webContents.send('ver:changed', r.state);
@@ -1103,7 +1301,7 @@ ipcMain.handle('ver:trust', verOp(async (s) => {
   const repo = await git.repoRoot(s.projectRoot);
   if (!repo) return { trusted: false };
   if (trustedRepo(repo)) return { trusted: true };
-  const { response } = await dialog.showMessageBox(s.win, {
+  const { response } = await dialog.showMessageBox(parentOf(s), {
     type: 'question', message: t('verm.trust', { name: path.basename(repo) }), detail: `${repo}\n\n${t('verm.trustDetail')}`,
     buttons: [t('verm.trustYes'), t('dlg.cancel')], defaultId: 1, cancelId: 1,
   });
@@ -1209,7 +1407,7 @@ ipcMain.handle('view:step', viewOp(async (s, version) => { showView(s, await loa
 ipcMain.handle('view:diff', viewOp(async (s) => ({ old: s.view.content, cur: fs.readFileSync(s.view.filePath, 'utf8'), version: s.view.version })));
 ipcMain.handle('view:print', viewOp(async (s) => {
   if (!s.view.info.archived) return { archived: false };
-  showPdf(s.view.info.archived, s.win, false);
+  showPdf(s.view.info.archived, parentOf(s), false);
   return { archived: true };
 }));
 ipcMain.handle('view:restore', viewOp(async (s) => {
@@ -1303,7 +1501,7 @@ const syncOp = (fn) => async (e, ...args) => {
   const root = projectRootOf(e);
   if (!root) return { error: 'no project' };
   try {
-    const r = await fn(root, BrowserWindow.fromWebContents(e.sender), ...args);
+    const r = await fn(root, winOf(e.sender), ...args);
     return r;
   } catch (err) { return syncError(err); }
 };
@@ -1347,7 +1545,7 @@ ipcMain.handle('prj:sync-trust', async (e) => {
   const repo = root && await git.repoRoot(root);
   if (!repo) return { trusted: false };
   if (!trustedRepo(repo)) {
-    const { response } = await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender), {
+    const { response } = await dialog.showMessageBox(winOf(e.sender), {
       type: 'question', message: t('verm.trust', { name: path.basename(repo) }), detail: `${repo}\n\n${t('verm.trustDetail')}`,
       buttons: [t('verm.trustYes'), t('dlg.cancel')], defaultId: 1, cancelId: 1,
     });
@@ -1360,7 +1558,7 @@ ipcMain.handle('prj:sync-trust', async (e) => {
 
 /** Chooses a folder: where a shared repository goes, or one to link to. */
 ipcMain.handle('prj:sync-pick-folder', async (e, purpose) => {
-  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), {
+  const r = await dialog.showOpenDialog(winOf(e.sender), {
     title: t(purpose === 'create' ? 'sync.pickCreate' : purpose === 'clone' ? 'sync.pickCloneTo' : 'sync.pickLink'),
     buttonLabel: t(purpose === 'create' ? 'sync.pickCreateBtn' : 'sync.pickBtn'),
     properties: ['openDirectory', 'createDirectory', 'treatPackageAsDirectory'],
@@ -1396,7 +1594,7 @@ ipcMain.handle('prj:sync-run', syncOp(async (root, win) => {
 const histOp = (fn) => async (e, arg) => {
   const root = projectRootOf(e);
   if (!root) return { error: 'no project' };
-  try { return await fn(root, BrowserWindow.fromWebContents(e.sender), arg || {}); }
+  try { return await fn(root, winOf(e.sender), arg || {}); }
   catch (err) { return { error: String(err.message || err).split('\n')[0], code: err.code || 'ERROR' }; }
 };
 ipcMain.handle('prj:history', histOp(async (root) => {
@@ -1409,7 +1607,7 @@ ipcMain.handle('prj:history-print', histOp((root, win, o) => printVersion(root, 
 ipcMain.handle('prj:history-menu', (e) => new Promise((resolve) => {
   const pick = (id) => () => resolve(id);
   Menu.buildFromTemplate([{ label: t('hist.compare'), click: pick('compare') }, { type: 'separator' }, { label: t('hist.restore'), click: pick('restore') }])
-    .popup({ window: BrowserWindow.fromWebContents(e.sender), callback: () => setTimeout(() => resolve(null), 50) });
+    .popup({ window: winOf(e.sender), callback: () => setTimeout(() => resolve(null), 50) });
 }));
 ipcMain.handle('prj:history-restore', histOp((root, _win, o) => restoreVersion(root, o.path, o.version)));
 ipcMain.handle('prj:sync-abort', syncOp(async (root) => { const state = await sync.abort(root); afterSync(root); return { state }; }));
@@ -1423,7 +1621,7 @@ ipcMain.handle('prj:sync-dismiss', syncOp((root) => { sync.dismissNotice(root); 
  * identity whose access to the server is used; then the project window.
  */
 ipcMain.handle('prj:sync-clone', async (e, { url, folder = null, identity = null } = {}) => {
-  const from = BrowserWindow.fromWebContents(e.sender);
+  const from = winOf(e.sender);
   try {
     let parent = folder;
     if (!parent) {
@@ -1441,12 +1639,12 @@ ipcMain.handle('prj:sync-clone', async (e, { url, folder = null, identity = null
 // ------------------------------------------------------------------ identities (profile page)
 /** Every manager window shows the identities again. */
 function identitiesChanged() {
-  for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('identities:changed');
+  for (const wc of allContents()) wc.send('identities:changed');
 }
 const idError = (err) => ({ error: t(`id.err.${err.code}`), code: err.code });
 const ofIdentities = (err) => !(err instanceof GitError) && /^(NO_IDENTITY|IDENTITY_INCOMPLETE|BAD_EMAIL|ACCOUNT_INCOMPLETE)$/.test(err.code || '');
 const idOp = (fn) => async (e, ...args) => {
-  try { const r = await fn(BrowserWindow.fromWebContents(e.sender), ...args); identitiesChanged(); return r ?? {}; }
+  try { const r = await fn(winOf(e.sender), ...args); identitiesChanged(); return r ?? {}; }
   catch (err) { return ofIdentities(err) ? idError(err) : syncError(err); }
 };
 ipcMain.handle('id:list', async () => {
@@ -1494,9 +1692,10 @@ ipcMain.handle('id:login', async (e, { identity, url, user, token, remember = tr
 ipcMain.on('doc:state', (e, { dirty, content }) => {
   const s = stateOf(e);
   if (!s) return;
+  const was = s.dirty;
   s.dirty = !!dirty;
   if (content !== undefined) s.content = content;
-  s.win.setDocumentEdited(!!dirty);
+  if (was !== s.dirty) s.win.setDocumentEdited(s.dirty);
 });
 
 /** Moves the document file to `target` (rename, or copy + delete across volumes). */
@@ -1538,7 +1737,7 @@ ipcMain.handle('doc:rename', (e, name) => {
 ipcMain.handle('doc:move', async (e) => {
   const s = stateOf(e);
   if (!s?.filePath) return { needsSave: true };
-  const r = await dialog.showSaveDialog(s.win, { title: t('dlg.moveTitle'), buttonLabel: t('dlg.move'), defaultPath: s.filePath,
+  const r = await dialog.showSaveDialog(parentOf(s), { title: t('dlg.moveTitle'), buttonLabel: t('dlg.move'), defaultPath: s.filePath,
     filters: [{ name: t('dlg.markdown'), extensions: ['md', 'markdown'] }] });
   if (r.canceled || !r.filePath) return null;
   if (fs.existsSync(r.filePath) && !samePath(r.filePath, s.filePath)) {
@@ -1547,13 +1746,39 @@ ipcMain.handle('doc:move', async (e) => {
   return moveDocument(s, r.filePath);
 });
 
+// ---- the shell of a window: top bar and column of open documents (renderer/shell.js)
+const shellHost = (e) => [...hosts.values()].find((h) => !h.isDestroyed() && h.shell.webContents === e.sender) || null;
+const shellDoc = (e, id) => { const h = shellHost(e); return h && h.views.has(Number(id)) ? docs.get(Number(id)) : null; };
+ipcMain.on('shell:activate', (e, id) => { const d = shellDoc(e, id); if (d) d.host.activate(d.id); });
+ipcMain.on('shell:close', (e, id) => shellDoc(e, id)?.win.close());
+ipcMain.on('shell:move', (e, id, index) => { const h = shellHost(e); if (h) { h.move(Number(id), Number(index)); refreshHost(h); } });
+ipcMain.on('shell:new', (e) => { const h = shellHost(e); if (h) createDocWindow({ key: h.key }); });
+ipcMain.on('shell:open', (e) => { const h = shellHost(e); if (h) openDialog(h.win); });
+ipcMain.on('shell:show-project', (e) => { const h = shellHost(e); if (h?.key) openProjectWindow(h.key); });
+/** The project button: the windows open now, the recent projects, open or create a project. */
+ipcMain.on('shell:projects', (e, x, y) => {
+  const h = shellHost(e);
+  if (!h) return;
+  const open = [...hosts.values()].filter((o) => !o.isDestroyed());
+  const label = (o) => `${o.key ? projectName(o.key) : t('shell.noProject')}  (${o.views.size})`;
+  const recent = getSettings().recentProjects.filter((r) => !hosts.has(r) && isProjectDir(r)).slice(0, 8);
+  const tpl = [
+    ...open.map((o) => ({ label: label(o), type: 'checkbox', checked: o === h, click: () => { if (o.win.isMinimized()) o.win.restore(); o.win.focus(); } })),
+    ...(recent.length ? [{ type: 'separator' }, ...recent.map((r) => ({ label: projectName(r), sublabel: tildify(r), click: () => openProjectAt(r, h.win) }))] : []),
+    { type: 'separator' },
+    { label: t('shell.openProject'), click: () => chooseProject({ create: false }) },
+    { label: t('menu.newProject'), click: () => chooseProject({ create: true }) },
+  ];
+  Menu.buildFromTemplate(tpl).popup({ window: h.win, x: Math.round(x), y: Math.round(y) });
+});
+
 ipcMain.on('doc:close-now', (e) => { const s = stateOf(e); if (s) { s.force = true; s.win.close(); } });
-ipcMain.on('doc:new', () => createDocWindow());
-ipcMain.on('doc:open-dialog', (e) => openDialog(BrowserWindow.fromWebContents(e.sender)));
+ipcMain.on('doc:new', (e) => createDocWindow({ key: stateOf(e)?.host?.key ?? '' }));
+ipcMain.on('doc:open-dialog', (e) => openDialog(winOf(e.sender)));
 ipcMain.on('doc:open-path', (e, p) => {
   const s = stateOf(e);
   const abs = s?.filePath ? path.resolve(path.dirname(s.filePath), p) : p;
-  if (fs.existsSync(abs)) openPaths([abs], BrowserWindow.fromWebContents(e.sender));
+  if (fs.existsSync(abs)) openPaths([abs], winOf(e.sender));
 });
 ipcMain.on('app:open-external', (_e, url) => openExternal(url));
 ipcMain.on('app:reveal', (e) => { const s = stateOf(e); if (s?.filePath) shell.showItemInFolder(s.filePath); });
@@ -1704,7 +1929,7 @@ ipcMain.handle('doc:save-pasted-image', (e, bytes, type) => {
 
 ipcMain.handle('doc:pick-image', async (e) => {
   const s = stateOf(e);
-  const r = await dialog.showOpenDialog(s.win, {
+  const r = await dialog.showOpenDialog(parentOf(s), {
     properties: ['openFile'], defaultPath: s.filePath ? path.dirname(s.filePath) : undefined,
     filters: [{ name: t('dlg.images'), extensions: ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'] }],
   });
@@ -1724,7 +1949,7 @@ ipcMain.handle('doc:export', async (e, { content, templateId, preview }) => {
     try { name = pdfName(content, s.filePath || s.view?.filePath, templateId, true); } catch { name = t('app.untitled'); }
     if (s.view?.version) name = `${name} v${s.view.version}`;
     const dir = s.lastPdf ? path.dirname(s.lastPdf) : s.filePath ? path.dirname(s.filePath) : app.getPath('documents');
-    const r = await dialog.showSaveDialog(s.win, { defaultPath: path.join(dir, `${name}.pdf`), filters: [{ name: t('dlg.pdf'), extensions: ['pdf'] }] });
+    const r = await dialog.showSaveDialog(parentOf(s), { defaultPath: path.join(dir, `${name}.pdf`), filters: [{ name: t('dlg.pdf'), extensions: ['pdf'] }] });
     if (r.canceled || !r.filePath) return null;
     outPath = r.filePath;
   }
@@ -1739,11 +1964,11 @@ ipcMain.handle('doc:export', async (e, { content, templateId, preview }) => {
     dialog.showErrorBox(t('dlg.exportFailed'), err.message);
     return { error: err.message };
   }
-  if (preview) showPdf(outPath, s.win);
+  if (preview) showPdf(outPath, parentOf(s));
   else {
     s.lastPdf = outPath;
     const after = getSettings().afterExport;
-    if (after === 'preview') showPdf(outPath, s.win, false);
+    if (after === 'preview') showPdf(outPath, parentOf(s), false);
     else if (after === 'system') shell.openPath(outPath);
   }
   return { outPath };
@@ -1782,7 +2007,7 @@ ipcMain.handle('tpl:copy-kind', (_e, kind, id) => {
 });
 ipcMain.handle('dtm:delete', async (e, id) => {
   const info = templates.readDocTemplateFiles(id, templatesRoot);
-  const { response } = await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender), {
+  const { response } = await dialog.showMessageBox(winOf(e.sender), {
     type: 'warning', message: t('tpl.confirmDelete', { name: info?.manifest.name ?? id }),
     buttons: [t('tpl.delete'), t('dlg.cancel')], defaultId: 1, cancelId: 1,
   });
@@ -1793,7 +2018,7 @@ ipcMain.handle('dtm:delete', async (e, id) => {
 });
 ipcMain.on('tpl:reveal-kind', (_e, kind, id) => { const d = templates.kindDir(kind, id, templatesRoot); if (d) shell.openPath(d); });
 ipcMain.handle('tpl:export', async (e, kind, id) => {
-  const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender), {
+  const r = await dialog.showSaveDialog(winOf(e.sender), {
     defaultPath: path.join(app.getPath('documents'), `${id}.mdqtemplate`), filters: [{ name: t('tpl.bundle'), extensions: ['mdqtemplate'] }],
   });
   if (r.canceled || !r.filePath) return false;
@@ -1801,7 +2026,7 @@ ipcMain.handle('tpl:export', async (e, kind, id) => {
   catch (err) { dialog.showErrorBox(t('tpl.export'), err.message); return false; }
 });
 ipcMain.handle('tpl:import-file', async (e, scope) => {
-  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), {
+  const r = await dialog.showOpenDialog(winOf(e.sender), {
     properties: ['openFile'], filters: [{ name: t('tpl.bundle'), extensions: ['mdqtemplate'] }],
   });
   if (r.canceled || !r.filePaths[0]) return null;
@@ -1844,7 +2069,7 @@ ipcMain.handle('lib:rename', (_e, id, name) => { libraries.rename(id, name); tem
 ipcMain.handle('lib:remove', async (e, id) => {
   const l = libraries.list().find((x) => x.id === id);
   if (!l) return libraryInfo();
-  const { response } = await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender), {
+  const { response } = await dialog.showMessageBox(winOf(e.sender), {
     type: 'warning', message: t('lib.confirmRemove', { name: l.name }), detail: t('lib.confirmRemoveDetail'),
     buttons: [t('lib.remove'), t('dlg.cancel')], defaultId: 1, cancelId: 1,
   });
@@ -1862,7 +2087,7 @@ ipcMain.handle('tpl:copy-to-project', (_e, id) => {
 ipcMain.handle('tpl:save', (_e, id, manifest, files) => { templates.saveTemplate(id, manifest, files, templatesRoot); templatesChanged(); return true; });
 ipcMain.handle('tpl:delete', async (e, id) => {
   const info = templates.readTemplateFiles(id, templatesRoot);
-  const { response } = await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender), {
+  const { response } = await dialog.showMessageBox(winOf(e.sender), {
     type: 'warning', message: t('tpl.confirmDelete', { name: info?.manifest.name ?? id }),
     buttons: [t('tpl.delete'), t('dlg.cancel')], defaultId: 1, cancelId: 1,
   });
@@ -1877,7 +2102,7 @@ ipcMain.handle('tpl:delete', async (e, id) => {
   return true;
 });
 ipcMain.handle('tpl:import', async (e, scope) => {
-  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { properties: ['openDirectory'] });
+  const r = await dialog.showOpenDialog(winOf(e.sender), { properties: ['openDirectory'] });
   if (r.canceled) return null;
   try { const id = templates.importTemplate(r.filePaths[0], tplScope(scope)); templatesChanged(); return id; }
   catch (err) { dialog.showErrorBox(t('tpl.import'), err.message); return null; }
@@ -1885,7 +2110,7 @@ ipcMain.handle('tpl:import', async (e, scope) => {
 ipcMain.handle('tpl:set-asset', async (e, id, name, remove) => {
   let src = null;
   if (!remove) {
-    const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), {
+    const r = await dialog.showOpenDialog(winOf(e.sender), {
       properties: ['openFile'], filters: [{ name: t('dlg.images'), extensions: ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'] }],
     });
     if (r.canceled) return false;
@@ -1906,7 +2131,7 @@ ipcMain.handle('tpl:try', async (e, id) => {
   try {
     await exportPdf({ markdown: fs.readFileSync(sample, 'utf8'), filePath: sample, templateId: id, outPath, lang: lang(), forceTemplate: true,
                       projectRoot: templatesRoot });
-    showPdf(outPath, BrowserWindow.fromWebContents(e.sender));
+    showPdf(outPath, winOf(e.sender));
     return true;
   } catch (err) {
     dialog.showErrorBox(t('dlg.exportFailed'), err.message);
@@ -1921,8 +2146,13 @@ ipcMain.handle('tpl:try', async (e, id) => {
 function templatesChanged(root) {
   libraryWritten();
   for (const w of BrowserWindow.getAllWindows()) {
+    if (!w.webContents || hostOfWindow(w)) continue;
     const r = windowProjectRoot(w);
     if (root === undefined || r === root) w.webContents.send('templates:changed', templateList(r));
+  }
+  for (const d of docs.values()) {
+    const r = docRoot(d);
+    if ((root === undefined || r === root) && !d.wc.isDestroyed()) d.wc.send('templates:changed', templateList(r));
   }
   setMenu();
 }

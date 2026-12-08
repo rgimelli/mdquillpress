@@ -30,6 +30,10 @@ body.mac #toolbar { padding-left: 10px; }
            border-bottom: 1px solid var(--line); -webkit-app-region: drag; flex: none; }
 body.mac #filebar { padding-left: 84px; }
 #filebar button, #filebar input { -webkit-app-region: no-drag; }
+/* in a window with the shell (main/hosts.js) the shell has the window's buttons, the project and the drag area */
+body.hosted #filebar, body.mac.hosted #filebar { padding-left: 14px; -webkit-app-region: no-drag; }
+body.hosted #fb-project, body.hosted #filebar .fb-sep { display: none; }
+body.hosted .fb-file { justify-content: flex-start; }
 .fb-file { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; justify-content: center; }
 .fb-name { border: 1px solid transparent; background: none; font-weight: 600; padding: 2px 8px; border-radius: 6px; cursor: text;
            max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -96,6 +96,7 @@ async function boot() {
   t = makeT(init.lang);
   templates = init.templates;
   document.body.classList.toggle('mac', init.platform === 'darwin');
+  document.body.classList.toggle('hosted', new URLSearchParams(location.search).has('hosted'));   // a view in a window with the shell (main/hosts.js)
   document.documentElement.lang = init.lang;
   state = { filePath: init.filePath, savedDoc: init.saved ?? init.content, readOnly: init.readOnly, title: init.title };
   metaLayers = init.layers || [];
