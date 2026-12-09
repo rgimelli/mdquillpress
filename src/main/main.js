@@ -916,6 +916,14 @@ function notice(h, text) {
   h.noticeTimer = setTimeout(() => { h.notice = null; refreshHost(h); }, 4000);
 }
 
+/** The start of the top bar (renderer/topnav.js): the project and the mode of the workspace shown. */
+function navState(h) {
+  const w = h.workspace(h.current, false);
+  const key = w?.key ?? null;
+  return { project: key ? { root: key, name: projectName(key) } : null, mode: w?.mode || 'project', home: key === '',
+           count: w?.slots.length || 0, notice: h.notice || null, lang: lang(), platform: process.platform };
+}
+
 /** Sends the shell of a window what it shows; title, edited mark and represented file follow the shown document. */
 function refreshHost(h) {
   if (!h || h.isDestroyed()) return;
@@ -935,6 +943,9 @@ function refreshHost(h) {
            others, unsavedElsewhere: statesOf(h).filter((d) => d.dirty && keyOfDoc(d) !== key).length,
            railCollapsed: h.railCollapsed, notice: h.notice || null,
            lang: lang(), platform: process.platform });
+  // the shown view draws the start of the top bar over the shell's
+  const nav = navState(h);
+  for (const v of [...h.views.values(), ...h.pages.values()]) if (!v.webContents.isDestroyed()) v.webContents.send('nav:state', nav);
 }
 const refreshAllHosts = () => { for (const h of liveHosts()) refreshHost(h); };
 
@@ -2065,6 +2076,8 @@ ipcMain.handle('doc:move', async (e) => {
 
 // ---- the shell of a window: top bar and column of open documents (renderer/shell.js)
 const shellHost = (e) => liveHosts().find((h) => h.shell.webContents === e.sender) || null;
+/** The window of the shell, document or page that sent `e`: each draws the start of the top bar (renderer/topnav.js). */
+const navHost = (e) => shellHost(e) || docs.get(e.sender.id)?.host || pages.get(e.sender.id)?.host || null;
 const shellDoc = (e, sid) => { const h = shellHost(e); const d = slots.get(Number(sid)); return h && d?.host === h ? d : null; };
 ipcMain.on('shell:activate', (e, sid) => { const d = shellDoc(e, sid); if (d) showDoc(d); });
 ipcMain.on('shell:close', (e, sid) => shellDoc(e, sid)?.win.close());
@@ -2072,12 +2085,13 @@ ipcMain.on('shell:move', (e, sid, index) => { const h = shellHost(e); if (h) { h
 ipcMain.on('shell:new', (e) => { const h = shellHost(e); if (h) createDocWindow({ key: h.current ?? '', host: h }); });
 ipcMain.on('shell:open', (e) => { const h = shellHost(e); if (h) openDialog(h.win); });
 ipcMain.on('shell:mode', (e, mode) => {
-  const h = shellHost(e);
+  const h = navHost(e);
   if (!h) return;
   const w = h.workspace(h.current ?? '', false);
   if (mode === 'edit' && w?.active != null) showDoc(slots.get(w.active)); else if (mode === 'project') showPage(h, h.current ?? '');
 });
-ipcMain.on('shell:projects', (e) => { const h = shellHost(e); if (h) openSelector(h); });
+ipcMain.on('shell:projects', (e) => { const h = navHost(e); if (h) openSelector(h); });
+ipcMain.handle('nav:get', (e) => { const h = navHost(e); return h && !h.isDestroyed() ? navState(h) : null; });
 ipcMain.on('shell:toggle-rail', () => actions.toggleRail());
 /** The menu of a document in the column. */
 ipcMain.on('shell:item-menu', (e, sid) => {

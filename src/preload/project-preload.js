@@ -61,4 +61,11 @@ contextBridge.exposeInMainWorld('qpPrj', {
   createFromTemplate: (id, values, folder) => ipcRenderer.invoke('dtpl:create', id, values, folder),
   saveAsTemplate: (rel) => ipcRenderer.send('prj:save-as-template', rel),
   onMenu: (fn) => ipcRenderer.on('menu', (_e, cmd, arg) => fn(cmd, arg)),
+  // the start of the window's top bar (renderer/topnav.js), when the view is in a window with the shell
+  nav: {
+    get: () => ipcRenderer.invoke('nav:get'),
+    onState: (fn) => ipcRenderer.on('nav:state', (_e, s) => fn(s)),
+    chooseProject: () => ipcRenderer.send('shell:projects'),
+    mode: (m) => ipcRenderer.send('shell:mode', m),
+  },
 });

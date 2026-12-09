@@ -8,7 +8,9 @@ import { createMoreMenu } from './more-menu.js';
 import { confirmRestore } from './restore-dialog.js';
 import { openNewFromTemplate } from './new-from-template.js';
 import { createPathChip } from './path-chip.js';
+import { mountTopNav } from './topnav.js';
 
+let hosted = false;     // in a window with the shell: the head is the window's top bar (topnav.js)
 let pathChip = null;   // the path of the project (or the folder shown) beside the crumbs
 let revealRel = '';
 
@@ -559,8 +561,8 @@ function render() {
 
   const crumbs = $('#pm-crumbs');
   crumbs.replaceChildren(view.name === 'home' && !view.folder
-    ? h('span', { class: 'current project', title: listing.project.root }, listing.project.name)
-    : h('button', { class: 'project', title: listing.project.root, onclick: () => go('home') }, listing.project.name));
+    ? h('span', { class: 'current project', title: listing.project.root }, hosted ? t('shell.home') : listing.project.name)
+    : h('button', { class: 'project', title: listing.project.root, onclick: () => go('home') }, hosted ? t('shell.home') : listing.project.name));
   const add = (el) => crumbs.append(h('span', { class: 'sep' }, '›'), el);
   if (view.name === 'search') add(h('span', { class: 'current' }, t('pm.search')));
   else if (view.name === 'history') add(h('span', { class: 'current' }, t('sync.title')));
@@ -1205,7 +1207,7 @@ const tile = (d, color) => h('span', { class: 'ic', style: color ? `--c:${color}
 function renderHomePage() {
   document.title = 'mdQuillPress';
   for (const b of document.querySelectorAll('#rail-nav [data-view]')) b.classList.toggle('active', b.dataset.view === 'home');
-  $('#pm-crumbs').replaceChildren(h('span', { class: 'current project none' }, t('pm.noProject')));
+  $('#pm-crumbs').replaceChildren(...(hosted ? [] : [h('span', { class: 'current project none' }, t('pm.noProject'))]));
   pathChip?.set(null);
   for (const id of ['#pm-folder-meta', '#pm-new']) $(id).hidden = true;
   const root = $('#pm-content');
@@ -1301,6 +1303,8 @@ async function boot() {
   document.documentElement.lang = init.lang;
   document.body.classList.toggle('mac', init.platform === 'darwin');
   document.body.classList.toggle('hosted', new URLSearchParams(location.search).has('hosted'));   // a page in a window with the shell (main/hosts.js)
+  hosted = document.body.classList.contains('hosted');
+  if (hosted) mountTopNav($('#pm-head'), api.nav);
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   templates = init.templates || [];
   settings = init.settings || {};

@@ -60,4 +60,11 @@ contextBridge.exposeInMainWorld('qp', {
   onMenu: on('menu'),
   onSettings: on('settings:changed'),
   onTemplates: on('templates:changed'),
+  // the start of the window's top bar (renderer/topnav.js), when the view is in a window with the shell
+  nav: {
+    get: () => ipcRenderer.invoke('nav:get'),
+    onState: (fn) => ipcRenderer.on('nav:state', (_e, s) => fn(s)),
+    chooseProject: () => ipcRenderer.send('shell:projects'),
+    mode: (m) => ipcRenderer.send('shell:mode', m),
+  },
 });

@@ -2,15 +2,12 @@
 // switch and a short notice; on the right the column of the open documents of the workspace shown.
 // The main process sends what to show (shell:state).
 import { makeT } from '../shared/i18n.js';
+import { createTopNav } from './topnav.js';
 
 const api = window.qpShell;
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text !== undefined ? { textContent: text } : {});
 const svg = (paths, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
-const ICON_FOLDER = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
-const ICON_FILE = '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>';
-const ICON_HOME = '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>';
-const ICON_CHEV = '<path d="m6 9 6 6 6-6"/>';
 const ICON_X = '<path d="M6 6l12 12M18 6 6 18"/>';
 
 let t = makeT('en');
@@ -25,23 +22,7 @@ function render() {
   document.documentElement.lang = s.lang;
   document.body.classList.toggle('mac', mac);
   document.body.classList.toggle('compact', !!s.railCollapsed);
-  const emptyHome = s.home && !s.items.length;
-  const pb = $('#sh-project');
-  pb.classList.toggle('none', !s.project);
-  pb.innerHTML = `${svg(s.project ? ICON_FOLDER : emptyHome ? ICON_HOME : ICON_FILE, 'ico')}<span class="name"></span>${svg(ICON_CHEV, 'chev')}`;
-  pb.querySelector('.name').textContent = s.project ? s.project.name : emptyHome ? 'mdQuillPress' : t('shell.noProject');
-  pb.title = `${s.project ? `${s.project.root}\n` : s.home && s.items.length ? `${t('shell.noProjectHint')}\n` : ''}${t('shell.projectHint')} (${mac ? '⌘J' : 'Ctrl+J'})`;
-  const mp = $('#sh-mode-project');
-  const me = $('#sh-mode-edit');
-  mp.textContent = s.project ? t('shell.modeProject') : t('shell.home');
-  me.textContent = t('shell.modeEdit');
-  me.disabled = !s.items.length;
-  mp.classList.toggle('on', s.mode === 'project');
-  me.classList.toggle('on', s.mode === 'edit');
-  mp.title = me.title = `${mac ? '⇧⌘H' : 'Shift+Ctrl+H'}`;
-  const nt = $('#sh-notice');
-  nt.hidden = !s.notice;
-  nt.textContent = s.notice || '';
+  nav.set({ ...s, count: s.items.length });
 
   $('#sh-open-label').textContent = t('shell.open');
   $('#sh-count').textContent = String(s.items.length);
@@ -115,9 +96,8 @@ function item(it, i) {
   return li;
 }
 
-$('#sh-project').addEventListener('click', () => api.chooseProject());
-$('#sh-mode-project').addEventListener('click', () => api.mode('project'));
-$('#sh-mode-edit').addEventListener('click', () => api.mode('edit'));
+const nav = createTopNav({ chooseProject: () => api.chooseProject(), mode: (m) => api.mode(m) });
+$('#sh-nav').replaceWith(nav.el);
 $('#sh-new').addEventListener('click', () => api.newDoc());
 $('#sh-openfile').addEventListener('click', () => api.open());
 $('#sh-rail-toggle').addEventListener('click', () => api.toggleRail());

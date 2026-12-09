@@ -1,0 +1,17 @@
+/* The start of the window's top bar (topnav.js): same place in the shell, in a document and in a page. */
+.topnav { display: flex; align-items: center; gap: 10px; flex: none; min-width: 0; -webkit-app-region: no-drag; user-select: none; }
+.tn-project { display: inline-flex; align-items: center; gap: 7px; height: 30px; max-width: 300px; padding: 0 9px; border: 1px solid var(--line);
+              border-radius: 7px; background: var(--bg); color: var(--fg); cursor: pointer; font: inherit; }
+.tn-project:hover { border-color: var(--fg2); }
+.tn-project .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tn-project svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tn-project .ico { color: var(--accent); }
+.tn-project.none .ico { color: var(--fg2); }
+.tn-project .chev { color: var(--fg2); width: 13px; height: 13px; }
+.tn-mode { display: flex; padding: 3px; border-radius: 8px; background: var(--bg3); flex: none; }
+.tn-mode button { height: 24px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--fg2); font: inherit; font-weight: 500; cursor: pointer; }
+.tn-mode button.on { background: var(--bg); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .1); cursor: default; }
+.tn-mode button:disabled { opacity: .45; cursor: default; }
+.tn-notice { padding: 3px 10px; border-radius: 6px; background: var(--sel); color: var(--fg); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tn-notice[hidden] { display: none; }
+.tn-sep { width: 1px; height: 20px; background: var(--line); flex: none; margin: 0 2px; }

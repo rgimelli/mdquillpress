@@ -367,4 +367,8 @@ body.home .pm-search-box { display: none; }
 .pm-new-item .lbl { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pm-new-item b { font-weight: 600; }
 .pm-new-item small { color: var(--fg2); font-size: 12px; }
-body.hosted #pm-head, body.hosted #pm-head .spacer { -webkit-app-region: no-drag; }
+/* in a window with the shell (main/hosts.js) the head is the window's top bar, over the rail too: project and mode first (topnav.js) */
+body.hosted #pm { height: 100vh; padding-top: 44px; box-sizing: border-box; }
+body.hosted #pm-head { position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: 44px; padding: 0 10px 0 12px; background: var(--bg2); }
+body.mac.hosted #pm-head { padding-left: 84px; }
+body.hosted #pm-head > .topnav { -webkit-app-region: no-drag; }

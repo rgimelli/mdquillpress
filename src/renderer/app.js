@@ -1,6 +1,7 @@
 // Document window: editor, live preview, outline, toolbar, status bar, autosave.
 import DOMPurify from 'dompurify';
 import { createPathChip, tildePath } from './path-chip.js';
+import { mountTopNav } from './topnav.js';
 import * as ed from './editor.js';
 import { composeDocument, dirUrl } from '../shared/layout.js';
 import { parseFrontMatter, splitFrontMatter, setFrontMatterKey } from '../shared/frontmatter.js';
@@ -97,6 +98,7 @@ async function boot() {
   templates = init.templates;
   document.body.classList.toggle('mac', init.platform === 'darwin');
   document.body.classList.toggle('hosted', new URLSearchParams(location.search).has('hosted'));   // a view in a window with the shell (main/hosts.js)
+  if (document.body.classList.contains('hosted')) mountTopNav($('#filebar'), qp.nav);
   document.documentElement.lang = init.lang;
   state = { filePath: init.filePath, savedDoc: init.saved ?? init.content, readOnly: init.readOnly, title: init.title };
   metaLayers = init.layers || [];

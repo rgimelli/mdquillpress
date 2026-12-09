@@ -188,7 +188,8 @@ export class Host {
     const { width, height } = this.win.getContentBounds();
     this.shell.setBounds({ x: 0, y: 0, width, height });
     const rail = this.railCollapsed ? RAIL_COLLAPSED : RAIL;
-    const area = { x: 0, y: TOP, width: Math.max(0, width - rail), height: Math.max(0, height - TOP) };
+    // the shown view goes up to the top: its own bar is the top bar, after the project and the mode it draws (renderer/topnav.js)
+    const area = { x: 0, y: 0, width: Math.max(0, width - rail), height };
     for (const v of [...this.views.values(), ...this.pages.values()]) v.setBounds(area);
     if (this.overlay) this.overlay.setBounds({ x: 0, y: 0, width, height });
   }

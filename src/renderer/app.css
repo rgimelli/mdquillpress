@@ -31,9 +31,15 @@ body.mac #toolbar { padding-left: 10px; }
 body.mac #filebar { padding-left: 84px; }
 #filebar button, #filebar input { -webkit-app-region: no-drag; }
 /* in a window with the shell (main/hosts.js) the shell has the window's buttons, the project and the drag area */
-body.hosted #filebar, body.mac.hosted #filebar { padding-left: 14px; -webkit-app-region: no-drag; }
+/* in a window with the shell (main/hosts.js) the file bar is the window's top bar: project and mode first (topnav.js) */
+body.hosted #filebar { height: 44px; box-sizing: border-box; padding-left: 12px; }
+body.mac.hosted #filebar { padding-left: 84px; }
 body.hosted #fb-project, body.hosted #filebar .fb-sep { display: none; }
 body.hosted .fb-file { justify-content: flex-start; }
+body:not(.hosted) #filebar .topnav, body:not(.hosted) #filebar .tn-sep { display: none; }
+/* the path gives way before the name */
+body.hosted .fb-name { flex: none; min-width: 80px; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.hosted #filebar .path-chip { flex: 0 1000 auto; min-width: 60px; }
 .fb-file { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; justify-content: center; }
 .fb-name { border: 1px solid transparent; background: none; font-weight: 600; padding: 2px 8px; border-radius: 6px; cursor: text;
            max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
