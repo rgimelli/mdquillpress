@@ -2,6 +2,7 @@
 // the window's own less used actions. A page menu, not a native one: same look everywhere, with
 // the current choice ticked.
 import { LANGUAGES } from '../shared/i18n.js';
+import { contentRight } from './topnav.js';
 
 const DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.5" r="1.6"/></svg>';
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -81,7 +82,7 @@ export function createMoreMenu({ t, host, getSettings, setSettings, items = () =
     const r = button.getBoundingClientRect();
     const w = menu.offsetWidth;
     menu.style.top = `${Math.round(r.bottom + 4)}px`;
-    menu.style.left = `${Math.round(Math.max(8, Math.min(r.right - w, innerWidth - w - 8)))}px`;
+    menu.style.left = `${Math.round(Math.max(8, Math.min(r.right - w, contentRight() - w - 8)))}px`;   // not under the column
     menu.style.maxHeight = `${Math.max(160, innerHeight - r.bottom - 16)}px`;
     button.setAttribute('aria-expanded', 'true');
     document.addEventListener('mousedown', outside, true);

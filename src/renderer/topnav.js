@@ -48,6 +48,17 @@ export async function mountTopNav(bar, navApi) {
   const sep = document.createElement('span');
   sep.className = 'tn-sep';
   bar.prepend(nav.el, sep);
-  navApi.onState((s) => nav.set(s));
-  nav.set(await navApi.get());
+  // the bar reaches the window's right edge; below it the column of open documents covers --rail px
+  const apply = (s) => {
+    if (!s) return;
+    document.documentElement.style.setProperty('--rail', `${s.rail || 0}px`);
+    nav.set(s);
+  };
+  navApi.onState(apply);
+  apply(await navApi.get());
+}
+
+/** Where the view's content ends on the right: before the column of open documents, if any (menus stay within it). */
+export function contentRight() {
+  return innerWidth - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail')) || 0);
 }

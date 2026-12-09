@@ -1,10 +1,13 @@
 // Windows of the single-window app. A host is one BaseWindow with:
-// - the shell, as big as the window: top bar and the column of open documents (renderer/shell.*);
+// - the shell: the column of open documents (renderer/shell.*), above the shown view and below the
+//   top bar; with nothing shown it is as big as the window and draws the top bar too;
 // - workspaces, one per project open in the window (key: its root) and one for the documents
 //   outside any project (key ''). A workspace has its documents (slots, in the column's order) and
 //   a page: the project view (project.html), or the home page for ''. It shows either the page
 //   (mode 'project') or its active document (mode 'edit');
-// - the views of the documents that are loaded (a slot may be asleep: no view), and of the pages;
+// - the views of the documents that are loaded (a slot may be asleep: no view), and of the pages:
+//   as big as the window, their own bar is the top bar and their content leaves room on the right
+//   for the column (--rail, set from navState in main.js);
 // - an overlay (the project selector) above everything while it is open.
 // The host only places and shows views; main.js keeps what the documents are.
 import { BaseWindow, WebContentsView } from 'electron';
@@ -12,6 +15,7 @@ import { BaseWindow, WebContentsView } from 'electron';
 export const TOP = 44;            // height of the shell's top bar
 export const RAIL = 264;          // width of the column of open documents
 export const RAIL_COLLAPSED = 56; // the column with icons only
+export const railWidth = (collapsed) => (collapsed ? RAIL_COLLAPSED : RAIL);
 
 export class Host {
   constructor({ title, shellHtml, shellPreload, isMac, icon, background, bounds, railCollapsed = false, onFocus, onClose, onClosed, onResize }) {
@@ -112,6 +116,7 @@ export class Host {
     this.views.set(sid, view);
     view.setVisible(false);
     this.win.contentView.addChildView(view);
+    this.stack();
     this.layout();
   }
 
@@ -127,6 +132,7 @@ export class Host {
     this.pages.set(key, view);
     view.setVisible(false);
     this.win.contentView.addChildView(view);
+    this.stack();
     this.layout();
   }
 
@@ -183,15 +189,26 @@ export class Host {
     return v;
   }
 
+  /** The shell above the views (it holds the column), the overlay above everything: re-adding a child puts it on top. */
+  stack() {
+    if (this.win.isDestroyed()) return;
+    this.win.contentView.addChildView(this.shell);
+    if (this.overlay) this.win.contentView.addChildView(this.overlay);
+  }
+
   layout() {
     if (this.win.isDestroyed()) return;
     const { width, height } = this.win.getContentBounds();
-    this.shell.setBounds({ x: 0, y: 0, width, height });
-    const rail = this.railCollapsed ? RAIL_COLLAPSED : RAIL;
-    // the shown view goes up to the top: its own bar is the top bar, after the project and the mode it draws (renderer/topnav.js)
-    const area = { x: 0, y: 0, width: Math.max(0, width - rail), height };
+    const rail = railWidth(this.railCollapsed);
+    // the shown view takes the whole window: its own bar is the top bar, after the project and the
+    // mode it draws (renderer/topnav.js), and reaches the right edge; below it the shell shows the
+    // column over the room the view leaves (shell.css hides the shell's own bar at that size)
+    const area = { x: 0, y: 0, width, height };
     for (const v of [...this.views.values(), ...this.pages.values()]) v.setBounds(area);
-    if (this.overlay) this.overlay.setBounds({ x: 0, y: 0, width, height });
+    this.shell.setBounds(this.shownView()
+      ? { x: Math.max(0, width - rail), y: TOP, width: Math.min(rail, width), height: Math.max(0, height - TOP) }
+      : area);
+    if (this.overlay) this.overlay.setBounds(area);
   }
 
   /** What the shell shows: sent now, or when the shell has loaded. */

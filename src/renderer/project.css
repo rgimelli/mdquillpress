@@ -368,7 +368,7 @@ body.home .pm-search-box { display: none; }
 .pm-new-item b { font-weight: 600; }
 .pm-new-item small { color: var(--fg2); font-size: 12px; }
 /* in a window with the shell (main/hosts.js) the head is the window's top bar, over the rail too: project and mode first (topnav.js) */
-body.hosted #pm { height: 100vh; padding-top: 44px; box-sizing: border-box; }
+body.hosted #pm { height: 100vh; padding-top: 44px; padding-right: var(--rail, 0px); box-sizing: border-box; }   /* the column of open documents on the right */
 body.hosted #pm-head { position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: 44px; padding: 0 10px 0 12px; background: var(--bg2); }
 body.mac.hosted #pm-head { padding-left: 84px; }
 body.hosted #pm-head > .topnav { -webkit-app-region: no-drag; }
@@ -379,3 +379,9 @@ body.hosted #pm-crumbs > * { flex: 0 1 auto; min-width: 24px; overflow: hidden; 
 body.hosted #pm-crumbs > .sep, body.hosted #pm-crumbs > .current:last-child { flex-shrink: 0; }
 body.hosted #pm-head .pm-search-box { min-width: 120px; }
 body.hosted #pm-head .path-chip { min-width: 44px; }
+/* the folder shown, with the menu of the folders above it (folderPicker in project.js) */
+body.hosted #pm-crumbs > .folder-pick { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: var(--fg); font-weight: 600; }
+#pm-crumbs .folder-pick .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#pm-crumbs .folder-pick .chev { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--fg2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#pm-crumbs .folder-pick[aria-expanded="true"] { background: var(--bg3); }
+.pm-folder-menu .fold { width: 15px; height: 15px; flex: none; fill: none; stroke: var(--fg2); stroke-width: 1.8; stroke-linejoin: round; }

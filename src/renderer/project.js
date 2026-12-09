@@ -8,7 +8,7 @@ import { createMoreMenu } from './more-menu.js';
 import { confirmRestore } from './restore-dialog.js';
 import { openNewFromTemplate } from './new-from-template.js';
 import { createPathChip } from './path-chip.js';
-import { mountTopNav } from './topnav.js';
+import { mountTopNav, contentRight } from './topnav.js';
 
 let hosted = false;     // in a window with the shell: the head is the window's top bar (topnav.js)
 let pathChip = null;   // the path of the project (or the folder shown) beside the crumbs
@@ -400,6 +400,79 @@ const NEW_ICONS = {
   tpl: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 7.5h16M8 11h8M8 14h5"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/>',
 };
+// ------------------------------------------------------------------ the folder shown, in the top bar
+// Its name with a menu of the folders above it, as in the Finder: the folder shown (ticked), its
+// parent, ... up to Folders (or Table). ⌘↑ goes one up; the rail's Folders, clicked again, to the top.
+const ICON_FOLDER = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
+const ICON_TICK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+const ICON_CHEV = '<path d="m6 9 6 6 6-6"/>';
+const topLabel = () => (view.name === 'table' ? t('pm.table') : t('pm.folders'));
+let folderMenu = null;
+
+function folderPicker() {
+  const list = crumbsFor(view.folder);
+  if (!list.length) return h('span', { class: 'current' }, topLabel());
+  const b = h('button', { class: 'current folder-pick', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+                          title: `${t('pm.parents')} (${document.body.classList.contains('mac') ? '⌘↑' : 'Ctrl+↑'})`,
+                          onclick: () => (folderMenu ? closeFolderMenu() : openFolderMenu(b)) },
+    h('span', { class: 'lbl' }, list[list.length - 1].label));
+  b.insertAdjacentHTML('beforeend', `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true">${ICON_CHEV}</svg>`);
+  return b;
+}
+
+function openFolderMenu(anchor) {
+  closeFolderMenu();
+  const list = crumbsFor(view.folder);
+  const targets = [...list.reverse(), { label: topLabel(), folder: '' }];
+  const name = view.name;
+  folderMenu = h('div', { class: 'more-menu pm-folder-menu', role: 'menu' }, targets.map((c, i) => {
+    const b = h('button', { type: 'button', role: 'menuitem', onclick: () => { closeFolderMenu(); if (i) go(name, c.folder); } },
+      h('span', { class: 'lbl' }, c.label));
+    b.insertAdjacentHTML('afterbegin', `<span class="tick">${i ? '' : `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON_TICK}</svg>`}</span>`
+      + `<svg class="fold" viewBox="0 0 24 24" aria-hidden="true">${ICON_FOLDER}</svg>`);
+    return b;
+  }));
+  document.body.append(folderMenu);
+  const r = anchor.getBoundingClientRect();
+  const w = folderMenu.offsetWidth;
+  folderMenu.style.top = `${Math.round(r.bottom + 4)}px`;
+  folderMenu.style.left = `${Math.round(Math.max(8, Math.min(r.left, contentRight() - w - 8)))}px`;
+  folderMenu.style.maxHeight = `${Math.max(160, innerHeight - r.bottom - 16)}px`;
+  folderMenu.anchor = anchor;
+  anchor.setAttribute('aria-expanded', 'true');
+  document.addEventListener('mousedown', folderMenuOutside, true);
+  document.addEventListener('keydown', folderMenuKey, true);
+  (folderMenu.querySelectorAll('button')[1] || folderMenu.querySelector('button')).focus();
+}
+function closeFolderMenu() {
+  if (!folderMenu) return;
+  folderMenu.anchor.setAttribute('aria-expanded', 'false');
+  folderMenu.remove();
+  folderMenu = null;
+  document.removeEventListener('mousedown', folderMenuOutside, true);
+  document.removeEventListener('keydown', folderMenuKey, true);
+}
+function folderMenuOutside(e) { if (folderMenu && !folderMenu.contains(e.target) && !folderMenu.anchor.contains(e.target)) closeFolderMenu(); }
+function folderMenuKey(e) {
+  if (e.key === 'Escape') { e.stopPropagation(); const a = folderMenu.anchor; closeFolderMenu(); a.focus(); return; }
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault();
+  e.stopPropagation();
+  const list = [...folderMenu.querySelectorAll('button')];
+  const i = list.indexOf(document.activeElement);
+  list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus();
+}
+
+/** ⌘↑ (Ctrl+↑, Alt+↑): the folder above the one shown, in Folders and Table. */
+function folderUp(e) {
+  if (e.key !== 'ArrowUp' || !(e.metaKey || e.ctrlKey || e.altKey) || e.shiftKey) return;
+  if (!listing || !(view.name === 'folder' || view.name === 'table') || !view.folder) return;
+  if (document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  e.preventDefault();
+  closeFolderMenu();
+  go(view.name, view.folder.split('/').slice(0, -1).join('/'));
+}
+
 let newMenu = null;
 function closeNewMenu() {
   if (!newMenu) return;
@@ -436,7 +509,7 @@ function toggleNewMenu() {
   const r = $('#pm-new').getBoundingClientRect();
   const w = newMenu.offsetWidth;
   newMenu.style.top = `${Math.round(r.bottom + 4)}px`;
-  newMenu.style.left = `${Math.round(Math.max(8, Math.min(r.left, innerWidth - w - 8)))}px`;
+  newMenu.style.left = `${Math.round(Math.max(8, Math.min(r.left, contentRight() - w - 8)))}px`;
   $('#pm-new').setAttribute('aria-expanded', 'true');
   document.addEventListener('mousedown', newMenuOutside, true);
   document.addEventListener('keydown', newMenuKey, true);
@@ -551,6 +624,7 @@ function go(name, folder = null, filters = null) {
 }
 
 function render() {
+  closeFolderMenu();
   $('#rail-profile').classList.toggle('active', view.name === 'profile');
   if (view.name === 'profile') { renderProfilePage(); return; }
   if (!listing) { if (home) renderHomePage(); return; }
@@ -573,12 +647,10 @@ function render() {
     list.forEach((c, i) => add(i === list.length - 1 ? h('span', { class: 'current' }, c.label) : h('button', { onclick: () => go(view.name, c.folder) }, c.label)));
   }
   // in the window's top bar the project button already names the project and the rail has Home:
-  // below the home page the crumbs start with the view, so the bar has room for the folder shown
-  // (and, inside a folder, with the folder: the rail already marks Folders or Table)
-  if (hosted && crumbs.children.length > 1) {
-    const drop = (view.name === 'folder' || view.name === 'table') && view.folder ? 4 : 2;
-    for (let i = 0; i < drop; i++) crumbs.firstElementChild.remove();
-  }
+  // below the home page the crumbs start with the view; in Folders and Table only the folder shown
+  // is named, and its menu lists the folders above it up to the top (folderMenu)
+  if (hosted && (view.name === 'folder' || view.name === 'table')) crumbs.replaceChildren(folderPicker());
+  else if (hosted && crumbs.children.length > 1) for (let i = 0; i < 2; i++) crumbs.firstElementChild.remove();
   // where it is on disk: the project, or the folder shown
   const sub = (view.name === 'folder' || view.name === 'table') ? view.folder : '';
   const sep = listing.project.root.includes('\\') ? '\\' : '/';
@@ -1289,11 +1361,16 @@ function setupRail() {
     b.addEventListener('click', () => { tip.hidden = true; });
   }
   for (const b of document.querySelectorAll('#rail-nav [data-view]')) {
-    b.onclick = () => (listing ? go(b.dataset.view, b.dataset.view === 'folder' ? view.folder : null) : (view.name = 'home', render()));
+    // Folders (and Table) clicked while shown: back to the top folder
+    b.onclick = () => {
+      if (!listing) { view.name = 'home'; render(); return; }
+      const v = b.dataset.view;
+      const again = v === view.name && (v === 'folder' || v === 'table');
+      go(v, again ? '' : v === 'folder' ? view.folder : null);
+    };
   }
   $('#rail-search').onclick = () => { const s = $('#pm-search'); s.focus(); s.select(); };
   $('#rail-project').onclick = () => openMeta({ kind: 'project' });
-  $('#rail-reveal').onclick = () => api.reveal(view.name === 'home' ? '' : view.folder);
   $('#rail-projects').onclick = () => api.app('home');
   $('#rail-templates').onclick = () => api.app('templates');
   $('#rail-settings').onclick = openSettings;
@@ -1350,6 +1427,7 @@ async function boot() {
     if (e.key === 'Escape' && search.value) { e.preventDefault(); search.value = ''; onSearchInput(); }
     if (e.key === 'Enter') { clearTimeout(searchTimer); runSearch(); }
   });
+  window.addEventListener('keydown', folderUp);
   window.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f' && !document.querySelector('dialog[open]')) { e.preventDefault(); search.focus(); search.select(); }
   });

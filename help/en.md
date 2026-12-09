@@ -254,6 +254,10 @@ Click a document to open it in **Edit**.
 
 ## Folders and new documents
 
+The bar names the folder shown: a click opens the list of the folders above it, up to
+**Folders**, to go back up; ⌘↑ goes up one level, and clicking **Folders** again in the bar on the
+left goes back to the top. The same works in the **Table**.
+
 Inside a folder, **+ New** creates a document (with the proposed code), a document from a
 template or a subfolder. Right click a document or a folder to rename or move it: its data follow
 it, and an open document keeps working.
@@ -361,6 +365,7 @@ Ctrl+Tab.
 | Document 1…9 of the column | ⌃1…⌃9 |
 | Previous document | ⌃Tab |
 | Compact column of open documents | ⇧⌘D |
+| Folder above (Folders, Table) | ⌘↑ |
 | Close document / window | ⌘W / ⇧⌘W |
 | New window | ⌥⌘N |
 | New, new from template | ⌘N, ⇧⌘N |

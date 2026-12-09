@@ -19,7 +19,7 @@ import { findGit } from './git-binary.js';
 import { createSync } from './sync.js';
 import { createLibraries } from './libraries.js';
 import { projectLog } from './history.js';
-import { Host } from './hosts.js';
+import { Host, railWidth } from './hosts.js';
 
 const MD_EXT = /\.(md|markdown|mdown|mkd|mkdn|mdwn|txt)$/i;
 const isMac = process.platform === 'darwin';
@@ -930,7 +930,8 @@ function navState(h) {
   const w = h.workspace(h.current, false);
   const key = w?.key ?? null;
   return { project: key ? { root: key, name: projectName(key) } : null, mode: w?.mode || 'project', home: key === '',
-           count: w?.slots.length || 0, notice: h.notice || null, lang: lang(), platform: process.platform };
+           count: w?.slots.length || 0, notice: h.notice || null, lang: lang(), platform: process.platform,
+           rail: railWidth(h.railCollapsed) };   // room the view leaves on the right, below its bar, for the column
 }
 
 /** Sends the shell of a window what it shows; title, edited mark and represented file follow the shown document. */
@@ -964,20 +965,20 @@ async function captureHost(h, file) {
   if (v) fs.writeFileSync(file, (await v.webContents.capturePage()).toPNG());
   fs.writeFileSync(file.replace(/\.png$/i, '') + '-shell.png', (await h.shell.webContents.capturePage()).toPNG());
   if (h.overlay) fs.writeFileSync(file.replace(/\.png$/i, '') + '-overlay.png', (await h.overlay.webContents.capturePage()).toPNG());
-  // the whole window, as it looks: the shell with the shown view drawn over it at its bounds
+  // the whole window, as it looks: the shown view (as big as the window) with the shell drawn over it at its bounds
   const shell = await h.shell.webContents.capturePage();
   if (!v || shell.isEmpty()) return;
   const view = await v.webContents.capturePage();
-  const { width: W, height: H } = shell.getSize();
-  const scale = W / h.shell.getBounds().width;
-  const out = Buffer.from(shell.toBitmap());
-  const src = view.toBitmap();
-  const { width: vw, height: vh } = view.getSize();
-  const b = v.getBounds();
+  const { width: W, height: H } = view.getSize();
+  const scale = W / v.getBounds().width;
+  const out = Buffer.from(view.toBitmap());
+  const src = shell.toBitmap();
+  const { width: sw, height: sh } = shell.getSize();
+  const b = h.shell.getBounds();
   const ox = Math.round(b.x * scale), oy = Math.round(b.y * scale);
-  for (let y = 0; y < vh && oy + y < H; y++) {
-    const n = Math.min(vw, W - ox) * 4;
-    if (n > 0) src.copy(out, ((oy + y) * W + ox) * 4, y * vw * 4, y * vw * 4 + n);
+  for (let y = 0; y < sh && oy + y < H; y++) {
+    const n = Math.min(sw, W - ox) * 4;
+    if (n > 0) src.copy(out, ((oy + y) * W + ox) * 4, y * sw * 4, y * sw * 4 + n);
   }
   if (h.overlay) {   // the selector over it, blended: its backdrop is translucent
     const ov = await h.overlay.webContents.capturePage();

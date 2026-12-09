@@ -258,6 +258,10 @@ Un clic su un documento lo apre in **Modifica**.
 
 ## Cartelle e nuovi documenti
 
+Nella barra c'è il nome della cartella mostrata: un clic apre l'elenco delle cartelle superiori,
+fino a **Cartelle**, per risalire; ⌘↑ sale di un livello e un nuovo clic su **Cartelle** nella
+barra a sinistra torna all'inizio. Lo stesso vale nella **Tabella**.
+
 Dentro una cartella, **+ Nuovo** crea un documento (con il codice proposto), un documento da
 template o una sottocartella. Con il tasto destro su un documento o una cartella si rinomina o si
 sposta: i suoi dati lo seguono, e un documento aperto continua a funzionare.
@@ -371,6 +375,7 @@ Su Windows e Linux ⌘ è Ctrl, ⌥ è Alt e ⇧ è Maiusc; ⌃1…⌃9 diventan
 | Documento 1…9 della colonna | ⌃1…⌃9 |
 | Documento precedente | ⌃Tab |
 | Colonna dei documenti compatta | ⇧⌘D |
+| Cartella superiore (Cartelle, Tabella) | ⌘↑ |
 | Chiudi documento / finestra | ⌘W / ⇧⌘W |
 | Nuova finestra | ⌥⌘N |
 | Nuovo, nuovo da template | ⌘N, ⇧⌘N |

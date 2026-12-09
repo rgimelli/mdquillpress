@@ -33,6 +33,8 @@ body.mac #filebar { padding-left: 84px; }
 /* in a window with the shell (main/hosts.js) the shell has the window's buttons, the project and the drag area */
 /* in a window with the shell (main/hosts.js) the file bar is the window's top bar: project and mode first (topnav.js) */
 body.hosted #filebar { height: 44px; box-sizing: border-box; padding-left: 12px; }
+/* the view is as big as the window: the bar reaches the right edge, the rest leaves room for the column of open documents */
+body.hosted > #toolbar, body.hosted > #view-bar, body.hosted > #workspace, body.hosted > #statusbar { margin-right: var(--rail, 0px); }
 body.mac.hosted #filebar { padding-left: 84px; }
 body.hosted #fb-project, body.hosted #filebar .fb-sep { display: none; }
 body.hosted .fb-file { justify-content: flex-start; }
