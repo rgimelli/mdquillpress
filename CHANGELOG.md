@@ -16,6 +16,11 @@
   - ⌘W closes the document (on a project's page, the project); ⇧⌘W the window.
   - Windows, projects and documents come back at the next start; projects not used for a day stay
     in the recent ones. Documents of projects not shown for ten minutes are unloaded to save memory.
+  - **One top bar.** After the project button and Project / Edit, the bar shows the document's
+    name, folder, read-only label and Autosave, or on a project's page the folder, path and search:
+    the editor's toolbar lines up with the column of open documents.
+- **User guide** rewritten around the window: top bar, open documents, views, windows and session,
+  the project page, and a table of every shortcut.
 
 ## 2.0.3 — 2026-12-07
 
