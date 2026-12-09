@@ -955,6 +955,22 @@ async function captureHost(h, file) {
   if (v) fs.writeFileSync(file, (await v.webContents.capturePage()).toPNG());
   fs.writeFileSync(file.replace(/\.png$/i, '') + '-shell.png', (await h.shell.webContents.capturePage()).toPNG());
   if (h.overlay) fs.writeFileSync(file.replace(/\.png$/i, '') + '-overlay.png', (await h.overlay.webContents.capturePage()).toPNG());
+  // the whole window, as it looks: the shell with the shown view drawn over it at its bounds
+  const shell = await h.shell.webContents.capturePage();
+  if (!v || shell.isEmpty()) return;
+  const view = await v.webContents.capturePage();
+  const { width: W, height: H } = shell.getSize();
+  const scale = W / h.shell.getBounds().width;
+  const out = Buffer.from(shell.toBitmap());
+  const src = view.toBitmap();
+  const { width: vw, height: vh } = view.getSize();
+  const b = v.getBounds();
+  const ox = Math.round(b.x * scale), oy = Math.round(b.y * scale);
+  for (let y = 0; y < vh && oy + y < H; y++) {
+    const n = Math.min(vw, W - ox) * 4;
+    if (n > 0) src.copy(out, ((oy + y) * W + ox) * 4, y * vw * 4, y * vw * 4 + n);
+  }
+  fs.writeFileSync(file.replace(/\.png$/i, '') + '-full.png', nativeImage.createFromBitmap(out, { width: W, height: H }).toPNG());
 }
 
 /** Projects open in some window: their folders are watched and, when shared, checked every few minutes (S4). */
