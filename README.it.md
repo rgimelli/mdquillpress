@@ -32,7 +32,8 @@ in un'unica app desktop, libera e open source.
 
 ### ✍️ [Scrivi con un editor evoluto](docs/editor.md)
 Markdown con anteprima affiancata, tabelle, note, formule, diagrammi Mermaid, riquadri.
-Incolla o trascina immagini, struttura, trova e sostituisci, salvataggio automatico.
+Incolla o trascina immagini, struttura, trova e sostituisci, salvataggio automatico. Una sola
+finestra: i progetti nella barra in alto, i documenti aperti in una colonna a destra.
 
 </td>
 <td width="50%" valign="top">

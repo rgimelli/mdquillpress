@@ -5,7 +5,15 @@
 A project is a folder of documents that share data, rules and templates: a quality system, a
 product's manuals, a set of contracts or policies.
 
-<img src="images/project-home.png" width="900" alt="Project home: overview by status and recently modified documents">
+<img src="images/project-home.png" width="900" alt="Project home: overview by status and recently modified documents, under the window's top bar">
+
+## In the window
+
+A project opens in the window, next to the others already open: the **project button** in the top
+bar (⌘J) switches between them, and **Project / Edit** (⇧⌘H) between the project's page and its
+documents, listed in the column on the right. On the page, the top bar shows the folder you are in,
+its path on disk (↗ to show it in Finder or Explorer) and the search; inside a folder, **Metadata**
+and **+ New** too. Click a document to edit it. See [Editor › One window](editor.md#one-window).
 
 ## Set things once
 

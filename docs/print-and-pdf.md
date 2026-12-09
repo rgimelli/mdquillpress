@@ -30,8 +30,8 @@ CSS are there when you want them.
 ## Choosing a template
 
 The toolbar shows the template of the preview and the one of the PDF. A click opens the picker,
-with a preview of **your** document in each template; the choice holds for the window, is saved
-in the document (**Use for the document**), or becomes the default. A project can set one for
+with a preview of **your** document in each template; the choice holds while the document is open, is
+saved in the document (**Use for the document**), or becomes the default. A project can set one for
 all its documents.
 
 <img src="images/template-picker.png" width="900" alt="The template picker with Preview and PDF switch">

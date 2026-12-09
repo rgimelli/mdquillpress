@@ -2,8 +2,8 @@
 
 [← Overview](../README.md) · [Documentation](README.md)
 
-Template files, placeholders, front matter keys and project files, for whoever designs templates
-or wants to know exactly what goes where.
+Template files, placeholders, front matter keys, project files and keyboard shortcuts, for
+whoever designs templates or wants to know exactly what goes where.
 
 ## Print templates
 
@@ -165,8 +165,8 @@ Project…** opens one, and **Project › Example Project…** copies an example
 Projects Home** lists recent projects and documents. Projects open in the same window: the project
 button in the top bar (**Project › Go to Project…**, ⌘J) lists them with the recent ones, and
 **Project / Edit** (⇧⌘H) switches between a project's page and its open documents; **Project ›
-Close Project** closes it. Documents outside any project are under **No project**. Next to the
-documents, a hidden folder holds the project's data:
+Close Project** closes it. Documents outside any project are under **No project** ([Editor › One
+window](editor.md#one-window)). Next to the documents, a hidden folder holds the project's data:
 
 | File | Content |
 | --- | --- |
@@ -183,3 +183,35 @@ date) are placeholders like any other: `{{department}}`; the document group is `
 
 The Markdown files are never rewritten by the project. A file moved outside the app is linked
 again to its data when its content is unchanged. `.mdquill/cache/` is ignored by git.
+
+## Keyboard shortcuts
+
+On Windows and Linux ⌘ is Ctrl and ⌥ is Alt; ⌃1…⌃9 become Alt+1…9, ⌃Tab stays Ctrl+Tab.
+
+| Action | Keys | Menu |
+| --- | --- | --- |
+| Go to project (the project selector) | ⌘J | Project |
+| Project / Edit | ⇧⌘H | Project |
+| Open project | ⌥⇧⌘O | Project |
+| Document 1…9 of the column | ⌃1…⌃9 | Window |
+| Previous document | ⌃Tab | Window |
+| Compact column of open documents | ⇧⌘D | Window |
+| New window | ⌥⌘N | Window |
+| Close document (on a project's page, the project) | ⌘W | File |
+| Close window | ⇧⌘W | File |
+| New document, new from template | ⌘N, ⇧⌘N | File |
+| Open, save, save as | ⌘O, ⌘S, ⇧⌘S | File |
+| Export PDF, PDF preview | ⌘E, ⌘P | File |
+| Settings | ⌘, | mdQuillPress (File on Windows and Linux) |
+| Find, replace | ⌘F, ⌥⌘F (Ctrl+H) | Edit |
+| Source, Split, Preview | ⌥⌘1, ⌥⌘2, ⌥⌘3 | View |
+| Outline | ⇧⌘O | View |
+| Word wrap | ⌥Z | View |
+| Bold, italic, strikethrough | ⌘B, ⌘I, ⇧⌘X | Format |
+| Inline code, link, image | ⌘\`, ⌘K, ⇧⌘I | Format |
+| Paragraph, heading 1…6 | ⌘0, ⌘1…⌘6 | Format |
+| Bulleted, numbered, task list | ⇧⌘8, ⇧⌘7, ⇧⌘9 | Format |
+| Quote, code block | ⇧⌘., ⌥⌘C | Format |
+| Table, format table | ⌥⌘T, ⌥⇧⌘T | Format |
+| Page break | ⌘Enter | Format |
+| Front matter / metadata | ⌥⌘P | Format |

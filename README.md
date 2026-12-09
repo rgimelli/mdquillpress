@@ -32,7 +32,8 @@ open source.
 
 ### ✍️ [Write with an advanced editor](docs/editor.md)
 Markdown with live preview side by side, tables, footnotes, math, Mermaid diagrams, callouts.
-Paste or drop images, outline, search and replace, autosave.
+Paste or drop images, outline, search and replace, autosave. One window: projects in the top
+bar, open documents in a column on the right.
 
 </td>
 <td width="50%" valign="top">
