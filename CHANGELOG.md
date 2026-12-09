@@ -19,8 +19,13 @@
   - **One top bar.** After the project button and Project / Edit, the bar shows the document's
     name, folder, read-only label and Autosave, or on a project's page the folder, path and search:
     the editor's toolbar lines up with the column of open documents.
-- **User guide** rewritten around the window: top bar, open documents, views, windows and session,
-  the project page, and a table of every shortcut.
+- **User guide in the app.** **Help › User Guide** (F1) opens it in a window of its own: chapters on
+  the left, search, pictures of the app, previous and next; in English and Italian. It covers the
+  window, writing, templates and PDF, document templates, projects, statuses and versions, history
+  and sharing, settings, shortcuts and common questions. The **Guide** button of the projects home
+  opens it.
+- **Markdown & Template Guide** (the sample document) rewritten around the window: top bar, open
+  documents, views, windows and session, the project page, and a table of every shortcut.
 
 ## 2.0.3 — 2026-12-07
 

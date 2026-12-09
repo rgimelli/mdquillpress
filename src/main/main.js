@@ -185,8 +185,7 @@ function startApp() {
   app.whenReady().then(() => {
     templates.migrate();
     // first launch with another system language: restart once so the macOS menu items match
-    if (syncSystemLanguage() && !process.argv.includes('--qp-relaunched') && !argValue(process.argv, '--screenshot')
-        && !process.argv.includes('--screenshot-templates')) {
+    if (syncSystemLanguage() && !process.argv.includes('--qp-relaunched') && !DEV_SHOT) {   // not in a screenshot run
       app.relaunch({ args: [...process.argv.slice(1), ...pendingOpen, '--qp-relaunched'] });
       app.exit(0);
       return;
@@ -219,13 +218,23 @@ function startApp() {
     if (shotWindow) setTimeout(async () => { const h = mainHost(); if (h) await captureHost(h, shotWindow); app.exit(0); }, Number(argValue(process.argv, '--screenshot-delay')) || 4000);
     // development aid, never in a packaged app: the project selector open over the window
     if (!app.isPackaged && process.argv.includes('--open-selector')) setTimeout(() => { const h = mainHost(); if (h) openSelector(h); }, 1500);
+    // development aid, never in a packaged app: the user guide, at a chapter or section, captured
+    const shotHelp = !app.isPackaged && argValue(process.argv, '--screenshot-help');
+    if (shotHelp) {
+      openHelp(argValue(process.argv, '--help-at'));
+      const q = argValue(process.argv, '--help-search');
+      setTimeout(async () => {
+        if (q) await helpWin.webContents.executeJavaScript(`(() => { const i = document.querySelector('#hp-q'); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input')); })()`);
+        setTimeout(async () => { fs.writeFileSync(shotHelp, (await helpWin.webContents.capturePage()).toPNG()); app.exit(0); }, 800);
+      }, Number(argValue(process.argv, '--screenshot-delay')) || 2500);
+    }
     const shotProject = argValue(process.argv, '--screenshot-project');
     if (shotProject) showProject(path.resolve(shotProject));
   });
 }
 
 // ---------------------------------------------------------------- splash and start window
-const DEV_SHOT = ['--screenshot', '--screenshot-templates', '--screenshot-project', '--screenshot-splash', '--run-js', '--screenshot-window']
+const DEV_SHOT = ['--screenshot', '--screenshot-templates', '--screenshot-project', '--screenshot-splash', '--run-js', '--screenshot-window', '--screenshot-help']
   .some((f) => process.argv.includes(f));
 const SPLASH_MIN_MS = 2600;   // how long the splash stays visible at least
 let splash = null;
@@ -970,6 +979,15 @@ async function captureHost(h, file) {
     const n = Math.min(vw, W - ox) * 4;
     if (n > 0) src.copy(out, ((oy + y) * W + ox) * 4, y * vw * 4, y * vw * 4 + n);
   }
+  if (h.overlay) {   // the selector over it, blended: its backdrop is translucent
+    const ov = await h.overlay.webContents.capturePage();
+    const o = ov.toBitmap();
+    const { width: ow, height: oh } = ov.getSize();
+    for (let y = 0; y < Math.min(oh, H); y++) for (let x = 0; x < Math.min(ow, W); x++) {
+      const s = (y * ow + x) * 4, d = (y * W + x) * 4, a = o[s + 3] / 255;
+      for (let c = 0; c < 3; c++) out[d + c] = Math.round(o[s + c] + out[d + c] * (1 - a));
+    }
+  }
   fs.writeFileSync(file.replace(/\.png$/i, '') + '-full.png', nativeImage.createFromBitmap(out, { width: W, height: H }).toPNG());
 }
 
@@ -1118,6 +1136,37 @@ function openBundled(rel, title) {
   const p = path.join(app.getAppPath(), rel);
   createDocWindow({ content: fs.readFileSync(p, 'utf8'), readOnly: true, title });
 }
+
+// ---- the user guide (Help › User Guide): its own window, dist/help/<lang>.md
+let helpWin = null;
+function openHelp(id = null) {
+  if (helpWin && !helpWin.isDestroyed()) {
+    if (helpWin.isMinimized()) helpWin.restore();
+    helpWin.focus();
+    if (id) helpWin.webContents.send('help:show', id);
+    return;
+  }
+  helpWin = new BrowserWindow({
+    width: 1040, height: 760, minWidth: 640, minHeight: 420, show: false, title: t('help.title'),
+    backgroundColor: background(), ...(isMac ? { titleBarStyle: 'hiddenInset' } : {}),
+    webPreferences: { preload: shellFile('preload/help-preload.js'), sandbox: true, contextIsolation: true },
+  });
+  const wc = helpWin.webContents;
+  wc.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) openExternal(url); return { action: 'deny' }; });
+  wc.on('will-navigate', (e) => e.preventDefault());
+  if (id) wc.once('did-finish-load', () => setTimeout(() => !wc.isDestroyed() && wc.send('help:show', id), 300));
+  helpWin.once('ready-to-show', () => helpWin?.show());
+  helpWin.on('closed', () => { helpWin = null; });
+  helpWin.loadFile(shellFile('renderer/help.html'));
+}
+ipcMain.handle('help:get', () => {
+  const l = lang() === 'it' ? 'it' : 'en';
+  return {
+    lang: l,
+    markdown: fs.readFileSync(shellFile(`help/${l}.md`), 'utf8'),
+    strings: Object.fromEntries(['title', 'search', 'prev', 'next', 'results', 'noResults'].map((k) => [k, t(`help.${k}`)])),
+  };
+});
 
 /** Copies a folder file by file (works from inside the app's asar archive, unlike fs.cpSync). */
 function copyTree(src, dst) {
@@ -1461,7 +1510,7 @@ ipcMain.handle('prj:app', async (e, action, arg) => {
     case 'forgetDoc': setSettings({ recent: getSettings().recent.filter((r) => r !== arg) }); refreshMenu(); break;
     case 'home': showHome(hostOfWindow(from)); break;
     case 'templates': openTemplateManager(null, projectRootOf(e)); break;
-    case 'guide': actions.guide(); break;
+    case 'guide': actions.help(); break;   // the home's Guide: the user guide
     case 'about': actions.about(); break;
     default: break;
   }
@@ -1526,6 +1575,7 @@ const actions = {
   setSetting: (patch) => applySettings(patch),
   licenses: () => openBundled('THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.md'),
   guide: () => openBundled(`samples/${lang() === 'it' ? 'guida' : 'guide'}.md`, null),
+  help: (id) => openHelp(id),
   exampleProject: () => copyExampleProject(BaseWindow.getFocusedWindow()),
   cloneProject: () => {          // the dialog is the home page's: open it there
     const h = showHome();
@@ -1551,7 +1601,7 @@ function applySettings(patch) {
   const s = setSettings(patch);
   if ('theme' in patch) applyTheme();
   // the template manager and About have no settings listener: reloaded here. Editor and project windows reload themselves (app:reload)
-  if ('language' in patch) for (const w of [templatesWin, aboutWin]) if (w && !w.isDestroyed()) w.webContents.reload();
+  if ('language' in patch) for (const w of [templatesWin, aboutWin, helpWin]) if (w && !w.isDestroyed()) w.webContents.reload();
   if ('language' in patch) syncSystemLanguage();
   broadcast('settings:changed', s);
   if ('theme' in patch || 'language' in patch) refreshAllHosts();

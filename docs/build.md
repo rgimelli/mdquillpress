@@ -28,7 +28,8 @@ SmartScreen asks for confirmation.
 | --- | --- |
 | `src/main` | Electron main process: windows, files, menu, settings, templates, PDF export, git |
 | `src/preload` | Context-isolated bridges |
-| `src/renderer` | Editor UI, preview frame, export layout window, template manager |
+| `src/renderer` | Editor UI, preview frame, export layout window, template manager, user guide window |
+| `help` | The user guide (`en.md`, `it.md`) and its pictures, shown by Help › User Guide |
 | `src/shared` | Markdown rendering, front matter and metadata, placeholders, layout, i18n |
 | `templates` | Built-in templates |
 | `scripts` | Build (esbuild) and third-party notices generator |

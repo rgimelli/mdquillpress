@@ -178,6 +178,7 @@ export function buildMenu({ t, isMac, recent, recentProjects = [], settings, tem
       role: 'help',
       label: t('menu.help'),
       submenu: [
+        item(t('menu.userGuide'), 'F1', () => actions.help()),
         item(t('menu.markdownGuide'), undefined, actions.guide),
         item(t('menu.licenses'), undefined, actions.licenses),
         item(t('menu.website'), undefined, actions.website),

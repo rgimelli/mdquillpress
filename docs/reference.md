@@ -190,6 +190,7 @@ On Windows and Linux ⌘ is Ctrl and ⌥ is Alt; ⌃1…⌃9 become Alt+1…9, �
 
 | Action | Keys | Menu |
 | --- | --- | --- |
+| User guide | F1 | Help |
 | Go to project (the project selector) | ⌘J | Project |
 | Project / Edit | ⇧⌘H | Project |
 | Open project | ⌥⇧⌘O | Project |

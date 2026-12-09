@@ -24,13 +24,14 @@ const builds = [
                    'preload/templates-preload': 'src/preload/templates-preload.js',
                    'preload/project-preload': 'src/preload/project-preload.js',
                    'preload/shell-preload': 'src/preload/shell-preload.js',
-                   'preload/selector-preload': 'src/preload/selector-preload.js' } },
+                   'preload/selector-preload': 'src/preload/selector-preload.js',
+                   'preload/help-preload': 'src/preload/help-preload.js' } },
   { ...common, platform: 'browser', format: 'iife', target: 'chrome130',
     entryPoints: { 'renderer/app': 'src/renderer/app.js', 'renderer/preview-frame': 'src/renderer/preview-frame.js',
                    'renderer/export': 'src/renderer/export.js', 'renderer/templates': 'src/renderer/templates.js',
                    'renderer/project': 'src/renderer/project.js', 'renderer/splash': 'src/renderer/splash.js',
                    'renderer/shell': 'src/renderer/shell.js',
-                   'renderer/selector': 'src/renderer/selector.js' } },
+                   'renderer/selector': 'src/renderer/selector.js', 'renderer/help': 'src/renderer/help.js' } },
 ];
 
 const packages = new Set();
@@ -55,6 +56,7 @@ for (const f of fs.readdirSync(path.join(root, 'src/renderer'))) {
   if (/\.(html|css|svg)$/.test(f)) copy(path.join(root, 'src/renderer', f), path.join(dist, 'renderer', f));
 }
 copy(path.join(root, 'build/icon.png'), path.join(dist, 'icon.png'));
+copy(path.join(root, 'help'), path.join(dist, 'help'));   // the user guide: help/<lang>.md and its pictures
 const vendor = path.join(dist, 'vendor');
 copy(path.join(nm, 'mermaid/dist/mermaid.min.js'), path.join(vendor, 'mermaid.min.js'));
 copy(path.join(nm, 'katex/dist/katex.min.css'), path.join(vendor, 'katex/katex.min.css'));

@@ -56,4 +56,6 @@ and GitHub's `> [!NOTE]`), math (KaTeX), diagrams (Mermaid), page breaks (`\newp
 - Double click a `.md` file to open it; command line export:
   `mdquillpress --export file.md [--out file.pdf] [--template id]`.
 - English and Italian interface, light and dark theme.
+- **Help › User Guide** (F1): the user guide, in a window of its own with search; **Help › Markdown
+  & Template Guide**: a sample document with an example of every Markdown feature.
 - Every shortcut: [Reference › Keyboard shortcuts](reference.md#keyboard-shortcuts).
