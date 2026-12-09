@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 — 2026-12-09
 
 - **One window.** Projects and documents no longer open in windows of their own: one window holds
   the projects open, each with its page (home, folders, table, history) and its documents.
