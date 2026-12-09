@@ -572,6 +572,13 @@ function render() {
     add(list.length ? h('button', { onclick: () => go(view.name, '') }, top) : h('span', { class: 'current' }, top));
     list.forEach((c, i) => add(i === list.length - 1 ? h('span', { class: 'current' }, c.label) : h('button', { onclick: () => go(view.name, c.folder) }, c.label)));
   }
+  // in the window's top bar the project button already names the project and the rail has Home:
+  // below the home page the crumbs start with the view, so the bar has room for the folder shown
+  // (and, inside a folder, with the folder: the rail already marks Folders or Table)
+  if (hosted && crumbs.children.length > 1) {
+    const drop = (view.name === 'folder' || view.name === 'table') && view.folder ? 4 : 2;
+    for (let i = 0; i < drop; i++) crumbs.firstElementChild.remove();
+  }
   // where it is on disk: the project, or the folder shown
   const sub = (view.name === 'folder' || view.name === 'table') ? view.folder : '';
   const sep = listing.project.root.includes('\\') ? '\\' : '/';
@@ -1156,7 +1163,7 @@ function renderProfilePage() {
   for (const b of document.querySelectorAll('#rail-nav [data-view]')) b.classList.remove('active');
   $('#rail-search')?.classList.remove('active');
   document.title = listing ? listing.project.name : 'mdQuillPress';
-  $('#pm-crumbs').replaceChildren(...(listing
+  $('#pm-crumbs').replaceChildren(...(listing && !hosted
     ? [h('button', { class: 'project', title: listing.project.root, onclick: () => go('home') }, listing.project.name), h('span', { class: 'sep' }, '›')]
     : []), h('span', { class: 'current' }, t('id.title')));
   for (const id of ['#pm-folder-meta', '#pm-new']) $(id).hidden = true;

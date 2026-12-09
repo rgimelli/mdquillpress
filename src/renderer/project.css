@@ -372,3 +372,10 @@ body.hosted #pm { height: 100vh; padding-top: 44px; box-sizing: border-box; }
 body.hosted #pm-head { position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: 44px; padding: 0 10px 0 12px; background: var(--bg2); }
 body.mac.hosted #pm-head { padding-left: 84px; }
 body.hosted #pm-head > .topnav { -webkit-app-region: no-drag; }
+/* one top bar: with the project button and the switch the room is short; the crumbs above the
+   folder shown shrink with an ellipsis, and the search keeps room to type */
+body.hosted #pm-crumbs { flex: 0 1 auto; max-width: none; min-width: auto; overflow: visible; }
+body.hosted #pm-crumbs > * { flex: 0 1 auto; min-width: 24px; overflow: hidden; text-overflow: ellipsis; }
+body.hosted #pm-crumbs > .sep, body.hosted #pm-crumbs > .current:last-child { flex-shrink: 0; }
+body.hosted #pm-head .pm-search-box { min-width: 120px; }
+body.hosted #pm-head .path-chip { min-width: 44px; }
