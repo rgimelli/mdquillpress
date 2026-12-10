@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.2 — 2026-12-10
+
+- **Export PDF no longer under the column of open documents.** The toolbar's buttons drop their
+  labels by the room the toolbar has, not by the window's width.
+
 ## 2.1.1 — 2026-12-10
 
 - **Zoom.** ⌘+ and ⌘− (Ctrl on Windows and Linux), a pinch on the trackpad or ⌘/Ctrl + wheel act
