@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1.1 — 2026-12-10
+
+- **Zoom.** ⌘+ and ⌘− (Ctrl on Windows and Linux), a pinch on the trackpad or ⌘/Ctrl + wheel act
+  on the pane in use: in the text they change the font size, in the preview its zoom (50–300%).
+  The status bar shows both values; a click goes back to the default. Zoomed in, the preview
+  keeps the page width and scrolls sideways.
+- **No watermark.** Beside **Watermark**, in the metadata of project, folder and document and in
+  the front matter, the **None** box writes `watermark: ""`: no watermark, even when the template
+  (for instance Confidential) or a level above sets one. An empty field still inherits.
+- **Top bar across the whole window**: the column of open documents starts below it, Autosave
+  and ⋮ sit at the right edge. The compact column keeps its toggle at the top.
+- **Folders above.** In Folders and Table the name of the folder shown opens a menu of the folders
+  above it; ⌘↑ (Ctrl+↑ on Windows and Linux) goes up, Folders clicked again goes to the top.
+- Dialogs are centred left of the column of open documents; no Show in Folder in the project
+  column.
+
 ## 2.1.0 — 2026-12-09
 
 - **One window.** Projects and documents no longer open in windows of their own: one window holds
