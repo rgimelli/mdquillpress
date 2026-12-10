@@ -22,7 +22,9 @@ body { display: flex; flex-direction: column; background: var(--bg); color: var(
 button, select, input { font: inherit; color: inherit; }
 
 /* ---------- toolbar ---------- */
-#toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg2); border-bottom: 1px solid var(--line);
+/* the toolbar's buttons lose their labels by the toolbar's own width (@container toolbar below),
+   not the window's: in the single window the column of open documents takes its right side */
+#toolbar { container: toolbar / inline-size; display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg2); border-bottom: 1px solid var(--line);
            -webkit-app-region: drag; min-height: 44px; flex-wrap: nowrap; }
 body.mac #toolbar { padding-left: 10px; }
 /* ---------- file bar (title bar) ---------- */
@@ -96,10 +98,10 @@ body.hosted #filebar .path-chip { flex: 0 1000 auto; min-width: 60px; }
 .tpl-select select.tpl-override { border-color: var(--accent, #2f6fdf); border-style: dashed; font-style: italic; }
 .tpl-select select { max-width: 130px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); padding: 0 6px; }
 /* the toolbar sheds labels, then the formatting buttons as the window narrows */
-@media (max-width: 1400px) { .tb-btn:not(.primary) .lbl { display: none; } }
-@media (max-width: 1180px) { .tpl-select > span, .tb-btn .lbl { display: none; } }
+@container toolbar (max-width: 1400px) { .tb-btn:not(.primary) .lbl { display: none; } }
+@container toolbar (max-width: 1180px) { .tpl-select > span, .tb-btn .lbl { display: none; } }
 #toolbar .tb-btn.tpl-btn .lbl { display: inline; }
-@media (max-width: 1180px) { #toolbar .tb-btn.tpl-btn .lbl { max-width: 120px; } }
+@container toolbar (max-width: 1180px) { #toolbar .tb-btn.tpl-btn .lbl { max-width: 120px; } }
 @media (max-width: 1000px) { #tb-format { display: none; } }
 
 /* ---------- workspace ---------- */
@@ -216,7 +218,7 @@ dialog button.primary { background: var(--accent); color: #fff; border-color: tr
 .tb-btn.meta:hover { background: color-mix(in srgb, var(--c) 18%, transparent); }
 .tb-btn.meta svg { stroke: var(--c); }
 @media (prefers-color-scheme: dark) { .tb-btn.meta { --c: #a98bfa; } }
-@media (min-width: 1181px) { .tb-btn.meta .lbl { display: inline; } }
+@container toolbar (min-width: 1181px) { .tb-btn.meta .lbl { display: inline; } }
 
 /* ---------- true/false fields as checkboxes (tristate.js) ---------- */
 .tri { display: flex; align-items: center; gap: 8px; min-height: 28px; }
@@ -312,7 +314,7 @@ dialog .grid input.switch { width: 34px; height: 20px; }
 .ver-diff-body .gap { color: var(--fg2); }
 /* version and status are information, not decoration: always shown; the next action keeps its words down to 1181px */
 #toolbar .ver-label .lbl, #toolbar .ver-pill .lbl { display: inline; }
-@media (min-width: 1181px) { #toolbar .ver-next .lbl { display: inline; } }   /* Save version: icon only below 1400px, like the other buttons */
+@container toolbar (min-width: 1181px) { #toolbar .ver-next .lbl { display: inline; } }   /* Save version: icon only below 1400px, like the other buttons */
 
 /* ⋮ menu of every window (more-menu.js): language, theme, the window's less used actions */
 .more-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px; flex: none; padding: 0;
@@ -365,7 +367,7 @@ body.viewing #fb-name { pointer-events: none; }
 .tb-btn .tpl-doc { display: none; width: 13px; height: 13px; fill: none; stroke: var(--accent); stroke-width: 2.6; flex: none; }
 .tb-btn.tpl-fromdoc .tpl-doc { display: inline; }
 .tb-btn.tpl-chip.tpl-override { border-style: dashed; border-color: var(--accent); font-style: italic; }
-@media (max-width: 1180px) { #toolbar .tb-btn.tpl-chip .lbl { max-width: 90px; } }
+@container toolbar (max-width: 1180px) { #toolbar .tb-btn.tpl-chip .lbl { max-width: 90px; } }
 
 /* An operation under way: a small ring that turns, in the colour of the text around it.
    It goes inside a button, before its label. */
