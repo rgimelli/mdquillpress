@@ -490,9 +490,16 @@ async function openFrontMatter() {
     mark();
     const isBool = !multiline && options === fmd.BOOL;
     if (isBool) label.htmlFor = `${input.id}-check`;
-    row.append(label, isBool ? boolSwitch(input, { t }) : input);
+    // `watermark: ""`: none, not "not set" (an empty field removes the key)
+    const none = !multiline && kind === 'text' && fmd.NONE_KEYS.has(key) ? fmd.noneToggle(t, input, { checked: v === '' }) : null;
+    if (none) {
+      const cell = document.createElement('div');
+      cell.className = 'fm-cell';
+      cell.append(input, none.el);
+      row.append(label, cell);
+    } else row.append(label, isBool ? boolSwitch(input, { t }) : input);
     fs.append(row);
-    fields.push({ key, kind, input, orig, multiline });
+    fields.push({ key, kind, input, orig, multiline, none: none?.box, origNone: v === '' });
   };
   const group = (title) => {
     const fs = document.createElement('fieldset');
@@ -522,8 +529,8 @@ async function openFrontMatter() {
 
   $('#fm-form').onsubmit = (e) => {
     if (e.submitter?.value !== 'apply') return;
-    const changes = fields.filter((f) => f.input.value !== f.orig)
-      .map((f) => ({ key: f.key, value: f.input.value, kind: f.kind, multiline: f.multiline }));
+    const changes = fields.filter((f) => f.input.value !== f.orig || !!f.none?.checked !== !!f.origNone)
+      .map((f) => ({ key: f.key, value: f.input.value, kind: f.kind, multiline: f.multiline, none: !!f.none?.checked }));
     if (!changes.length) return;
     let next;
     try { next = fmd.applyChanges(content(), changes); }

@@ -64,6 +64,16 @@ function compact(v) {
   return out;
 }
 
+/** Keys of a level's metadata where "" is a value: none (`watermark: ""` switches the template's off). */
+const NONE_KEYS = new Set(['watermark']);
+
+/** compact() for the metadata of a level: keeps "" of NONE_KEYS at the top. */
+function compactMeta(v) {
+  const out = compact(v);
+  if (isMap(v)) for (const k of NONE_KEYS) if (v[k] === '') out[k] = '';
+  return out;
+}
+
 /** A relative path from a project file, or null when it is absolute or leaves the root. */
 export function safeRel(rel) {
   if (typeof rel !== 'string' || !rel.trim()) return null;
@@ -151,12 +161,12 @@ export function saveProject(root, { name, description, defaults, fields, codePat
   const v = { ...(current.value || {}) };
   if (name !== undefined) v.name = name;
   if (description !== undefined) v.description = description;
-  if (defaults !== undefined) v.defaults = compact(defaults);
+  if (defaults !== undefined) v.defaults = compactMeta(defaults);
   if (fields !== undefined) v.fields = normalizeFields(fields).map((f) => compact({ ...f, options: f.options.length ? f.options : undefined, inherit: f.inherit ? undefined : 'false', required: f.required ? 'true' : undefined }));
   if (codePattern !== undefined) v['code-pattern'] = codePattern === DEFAULT_CODE_PATTERN ? undefined : codePattern;
   if (archivePdf !== undefined) v['archive-pdf'] = archivePdf ? 'true' : undefined;
   if (syncRemote !== undefined) v.sync = { ...(isMap(v.sync) ? v.sync : {}), remote: syncRemote || undefined };
-  writeYaml(projectFile(root), compact(v));
+  writeYaml(projectFile(root), { ...compact(v), ...(v.defaults && Object.keys(v.defaults).length ? { defaults: v.defaults } : {}) });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -175,7 +185,7 @@ export function saveFolder(root, rel, defaults) {
   const r = safeRel(rel);
   if (r === null) throw new Error(`Not a folder of the project: ${rel}`);
   const file = folderFile(root, r);
-  const clean = compact(defaults || {});
+  const clean = compactMeta(defaults || {});
   if (!Object.keys(clean).length) { fs.rmSync(file, { force: true }); return; }
   writeYaml(file, { defaults: clean });
 }
@@ -208,7 +218,10 @@ export function readMetaRecords(root) {
 
 function writeRecord(root, rec) {
   const { extra = {}, id, path: rel, hash, doc, meta } = rec;
-  writeYaml(metaFile(root, id), compact({ ...extra, id, path: rel, hash, doc, meta }));
+  const out = compact({ ...extra, id, path: rel, hash, doc, meta });
+  const m = compactMeta(meta || {});   // keeps watermark: "" (none)
+  if (Object.keys(m).length) out.meta = m;
+  writeYaml(metaFile(root, id), out);
 }
 
 const skipName = (name) => name.startsWith('.') || name.startsWith('_') || name === 'node_modules';
@@ -359,7 +372,7 @@ export function saveDocMeta(root, rel, { doc = {}, meta = {} } = {}) {
   const rec = recordFor(root, r) || { id: newId(), path: r, extra: {} };
   let hash = rec.hash || '';
   try { hash = blobHash(fs.readFileSync(abs(root, r))); } catch { /* not written yet */ }
-  writeRecord(root, { ...rec, path: r, hash, doc: cleanDoc, meta: compact(meta) });
+  writeRecord(root, { ...rec, path: r, hash, doc: cleanDoc, meta: compactMeta(meta) });
   return recordFor(root, r);
 }
 
@@ -376,7 +389,7 @@ export function updateRecord(root, rel, mutate) {
     : { id: newId(), path: r, hash: '', doc: {}, meta: {}, extra: {} };
   try { rec.hash = blobHash(fs.readFileSync(abs(root, r))); } catch { /* not written yet */ }
   mutate(rec);
-  writeRecord(root, { ...rec, path: r, doc: compact(rec.doc), meta: compact(rec.meta) });
+  writeRecord(root, { ...rec, path: r, doc: compact(rec.doc), meta: compactMeta(rec.meta) });
   return recordFor(root, r);
 }
 

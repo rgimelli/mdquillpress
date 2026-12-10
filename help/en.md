@@ -188,6 +188,7 @@ In the front matter, or the metadata, a few values turn parts of the PDF on and 
 | `revisions: true` | revision history page |
 | `number-sections: true` | numbered headings: 1, 1.1… |
 | `watermark: Confidential` | watermark |
+| `watermark: ""` | no watermark, even if the template has one |
 
 ## Creating and changing templates
 
@@ -278,6 +279,8 @@ document's metadata; **the front matter of the file always wins**.
 - **Metadata** (in the bar, inside a folder) sets the values of that folder and its subfolders.
 - The editor's **Metadata** button shows the document's values: grey ones are inherited. **Move to
   the project** moves the front matter of the file into the project.
+- An empty field inherits the value from the level above. For the **watermark**, the **None** box
+  removes it, even when the template or a level above sets one.
 
 ## Document codes
 

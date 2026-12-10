@@ -192,6 +192,7 @@ Nel front matter, o nei metadati, alcuni valori accendono o spengono le parti de
 | `revisions: true` | pagina delle revisioni (cartiglio) |
 | `number-sections: true` | titoli numerati: 1, 1.1… |
 | `watermark: Riservato` | filigrana |
+| `watermark: ""` | nessuna filigrana, anche se il template ne ha una |
 
 ## Creare e modificare i template
 
@@ -284,6 +285,8 @@ metadati del documento; **il front matter del file vince sempre**.
   sottocartelle.
 - Il pulsante **Metadati** dell'editor mostra i valori del documento: quelli in grigio sono
   ereditati. **Sposta nel progetto** trasferisce il front matter del file nel progetto.
+- Un campo vuoto eredita il valore dal livello superiore. Per la **filigrana** la casella
+  **Nessuna** la toglie, anche se il template o un livello superiore ne mette una.
 
 ## Codici dei documenti
 

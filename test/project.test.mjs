@@ -352,3 +352,18 @@ test('images are listed with their folder, counted in folders; hidden folders sk
   const f = Object.fromEntries(l.folders.map((x) => [x.path, [x.docs, x.images]]));
   assert.deepEqual(f, { docs: [1, 2], 'docs/assets': [0, 2] });
 });
+
+test('watermark "" (none) is kept in the project, a folder and a document, and wins over the levels above', () => {
+  const { root, write } = tmpProject();
+  write('Public/A.md', '# A\n');
+  saveProject(root, { defaults: { watermark: 'Confidential', footer: '' } });
+  assert.deepEqual(readProject(root).defaults, { watermark: 'Confidential' });   // other "" still dropped
+  saveFolder(root, 'Public', { watermark: '' });
+  assert.deepEqual(readFolder(root, 'Public').defaults, { watermark: '' });
+  saveDocMeta(root, 'Public/A.md', { doc: {}, meta: { watermark: '' } });
+  assert.equal(recordFor(root, 'Public/A.md').meta.watermark, '');
+  const ctx = editContext(root, { kind: 'doc', rel: 'Public/A.md' });
+  assert.equal(ctx.own.watermark, '');
+  assert.equal(ctx.inherited.watermark, '');
+  assert.equal(resolveMeta('# A\n', layersFor(root, path.join(root, 'Public', 'A.md'))).meta.watermark, '');
+});

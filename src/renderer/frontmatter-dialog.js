@@ -34,6 +34,33 @@ export function fieldGroups(t) {
   ];
 }
 
+/**
+ * Keys where an empty value is a choice, not "not set": `watermark: ""` switches off the template's
+ * watermark (placeholders.js). An empty field means "inherit" in the forms, so these keys get a
+ * "None" box beside the field.
+ */
+export const NONE_KEYS = new Set(['watermark']);
+
+/** The "None" box of a field: checked, the field is emptied and disabled; returns {el, box}. */
+export function noneToggle(t, input, { checked = false, disabled = false, onChange = () => {} } = {}) {
+  const el = document.createElement('label');
+  el.className = 'fm-none';
+  el.title = t('mf.noneHint');
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = checked;
+  box.disabled = disabled;
+  el.append(box, document.createTextNode(t('mf.none')));
+  const sync = () => {
+    if (box.checked) input.value = '';
+    input.disabled = box.checked || disabled;
+    onChange();
+  };
+  box.addEventListener('change', sync);
+  sync();
+  return { el, box };
+}
+
 const RAW = /^(true|false|auto|portrait|landscape|[1-6]|A[345]|B5|Letter|Legal|Tabloid|en|it)$/;
 
 /** One YAML scalar line, quoted when YAML would read it differently. */
@@ -66,7 +93,8 @@ function blocks(lines) {
 /**
  * Returns the document with the changed keys rewritten.
  * @param {string} text the document
- * @param {Array<{key, value: string, kind, multiline: boolean}>} changes value "" removes the key
+ * @param {Array<{key, value: string, kind, multiline: boolean, none?: boolean}>} changes value "" removes
+ *   the key; none writes `key: ""`
  */
 export function applyChanges(text, changes) {
   const fm = splitFrontMatter(text);
@@ -74,7 +102,8 @@ export function applyChanges(text, changes) {
   for (const c of changes) {
     const b = blocks(lines).find((x) => x.key === c.key);
     let repl = [];
-    if (c.value.trim() !== '') {
+    if (c.none) repl = [`${c.key}: ""`];
+    else if (c.value.trim() !== '') {
       if (c.multiline || /\n/.test(c.value)) {
         let parsed;
         try { parsed = load(c.value, { schema: FAILSAFE_SCHEMA }); } catch (e) { throw new Error(`${c.key}: ${e.message.split('\n')[0]}`); }

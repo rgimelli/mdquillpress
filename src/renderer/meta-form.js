@@ -2,7 +2,7 @@
 // when it is empty, the value it inherits from the levels above and where that comes from.
 // Keys of the document group are written "doc.code" here and kept under `doc` in the files.
 import { dump, load, FAILSAFE_SCHEMA } from 'js-yaml';
-import { fieldGroups, BOOL } from './frontmatter-dialog.js';
+import { fieldGroups, BOOL, NONE_KEYS, noneToggle } from './frontmatter-dialog.js';
 import { boolSwitch } from './tristate.js';
 import { STATUSES, statusKey } from '../shared/versions.js';
 
@@ -114,10 +114,14 @@ export function buildMetaForm({ t, box, ctx, templates, locked = {}, variables =
       }
     }
     input.value = text(lockedValue !== undefined ? lockedValue : own);
+    // inherited "" (a level above chose none): said in the field
+    if (inh === '' && NONE_KEYS.has(key)) input.placeholder = t('mf.none');
     input.id = `mf-${key.replace(/\W/g, '-')}`;
     label.htmlFor = input.id;
     const note = document.createElement('span');
     note.className = 'mf-origin';
+    let none = null;   // the "None" box (NONE_KEYS): `key: ""` at this level
+    const inherits = inh !== undefined && (text(inh) !== '' || (inh === '' && NONE_KEYS.has(key)));
     if (lockedValue !== undefined) {
       input.disabled = true;
       note.textContent = t('mf.inFrontMatter');
@@ -126,12 +130,12 @@ export function buildMetaForm({ t, box, ctx, templates, locked = {}, variables =
       input.disabled = true;
       note.textContent = t('mf.notInherited');
     } else {
-      const showOrigin = () => { note.textContent = input.value.trim() === '' && inh !== undefined && text(inh) !== '' ? originLabel(ctx.origins[key]) : ''; };
+      const showOrigin = () => { note.textContent = input.value.trim() === '' && !none?.box.checked && inherits ? originLabel(ctx.origins[key]) : ''; };
       input.addEventListener('input', showOrigin);
       input.addEventListener('change', showOrigin);
       showOrigin();
     }
-    const mark = () => input.classList.toggle('set', input.value.trim() !== '' && !input.disabled);
+    const mark = () => input.classList.toggle('set', (input.value.trim() !== '' || !!none?.box.checked) && !(lockedValue !== undefined || notHere));
     input.addEventListener('input', mark);
     input.addEventListener('change', mark);
     mark();
@@ -142,6 +146,13 @@ export function buildMetaForm({ t, box, ctx, templates, locked = {}, variables =
       label.htmlFor = `${input.id}-check`;
       cell.append(boolSwitch(input, { t, inherited }));
     } else cell.append(input);
+    if (!multiline && kind === 'text' && NONE_KEYS.has(key)) {
+      const fixed = lockedValue !== undefined || notHere;
+      none = noneToggle(t, input, { checked: fixed ? lockedValue === '' : own === '', disabled: fixed,
+                                    onChange: () => { input.dispatchEvent(new Event('change')); } });
+      cell.append(none.el);
+      input.dispatchEvent(new Event('change'));   // origin and mark, now that the box is known
+    }
     if (kind === 'code' && ctx.proposal && !own && lockedValue === undefined) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -155,7 +166,7 @@ export function buildMetaForm({ t, box, ctx, templates, locked = {}, variables =
     cell.append(err);
     row.append(label, cell, note);
     fs.append(row);
-    rows.set(key, { input, multiline, locked: lockedValue !== undefined || notHere, err });
+    rows.set(key, { input, multiline, locked: lockedValue !== undefined || notHere, err, none: none?.box });
   };
 
   for (const [title, list] of formGroups(t, { kind: ctx.kind, fields: ctx.project.fields, lang })) {
@@ -189,6 +200,7 @@ export function buildMetaForm({ t, box, ctx, templates, locked = {}, variables =
           if (key.startsWith('doc.')) (out.doc ||= {})[key.slice(4)] = own; else out[key] = own;
           continue;
         }
+        if (r.none?.checked) { if (key.startsWith('doc.')) (out.doc ||= {})[key.slice(4)] = ''; else out[key] = ''; continue; }
         const raw = r.input.value;
         if (raw.trim() === '') continue;
         let v = raw.trim();

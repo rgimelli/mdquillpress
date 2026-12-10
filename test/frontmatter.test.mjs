@@ -23,3 +23,10 @@ test('a multi-line value goes with its key; CRLF kept', () => {
 test('values YAML would misread are quoted', () => {
   assert.equal(set('x', 'template', 'a: b'), '---\ntemplate: "a: b"\n---\nx');
 });
+
+test('front matter dialog: a "None" change writes key: "", an empty value removes the key', async () => {
+  const { applyChanges } = await import('../src/renderer/frontmatter-dialog.js');
+  const doc = '---\ntitle: T\nwatermark: Draft\n---\n\nBody\n';
+  assert.equal(applyChanges(doc, [{ key: 'watermark', value: '', kind: 'text', none: true }]), '---\ntitle: T\nwatermark: ""\n---\n\nBody\n');
+  assert.equal(applyChanges(doc, [{ key: 'watermark', value: '', kind: 'text' }]), '---\ntitle: T\n---\n\nBody\n');
+});

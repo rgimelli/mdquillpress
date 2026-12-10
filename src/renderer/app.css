@@ -35,6 +35,8 @@ body.mac #filebar { padding-left: 84px; }
 body.hosted #filebar { height: 44px; box-sizing: border-box; padding-left: 12px; }
 /* the view is as big as the window: the bar reaches the right edge, the rest leaves room for the column of open documents */
 body.hosted > #toolbar, body.hosted > #view-bar, body.hosted > #workspace, body.hosted > #statusbar { margin-right: var(--rail, 0px); }
+/* dialogs centred in the room left of the column (a modal dialog is fixed with inset 0 and auto margins) */
+body.hosted dialog { right: var(--rail, 0px); max-width: calc(100vw - var(--rail, 0px) - 32px); }
 body.mac.hosted #filebar { padding-left: 84px; }
 body.hosted #fb-project, body.hosted #filebar .fb-sep { display: none; }
 body.hosted .fb-file { justify-content: flex-start; }
@@ -184,6 +186,10 @@ dialog button.primary { background: var(--accent); color: #fff; border-color: tr
 .mf-cell textarea { height: auto; min-height: 56px; padding: 6px 8px; font: 12px/1.4 var(--mono); resize: vertical; width: 100%; }
 .mf-cell input::placeholder, .mf-cell textarea::placeholder { color: var(--fg2); opacity: .75; font-style: italic; }
 .mf-cell .set { border-color: var(--accent); }
+/* the "None" box beside a field (NONE_KEYS in frontmatter-dialog.js) */
+.fm-cell { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.fm-none { display: inline-flex; align-items: center; gap: 5px; flex: none; font: 12px var(--ui-font) !important; color: var(--fg2); cursor: pointer; white-space: nowrap; }
+.fm-none input[type="checkbox"] { flex: none; width: auto; height: auto; margin: 0; padding: 0; }
 .mf-cell :disabled { opacity: .7; }
 .mf-suggest { height: 26px !important; padding: 0 10px !important; font-size: 12px; }
 .mf-error { flex-basis: 100%; color: #dc2626; font-size: 12px; }
