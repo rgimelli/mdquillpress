@@ -19,7 +19,8 @@ function fitCover() {
   if (!coverPage || coverWrap.hidden) return;
   const w = coverPage.width * PX_PER_MM;
   const h = coverPage.height * PX_PER_MM;
-  const scale = Math.min(1, (document.documentElement.clientWidth - 32) / w);
+  // zoomed in, the cover keeps its size and the frame scrolls sideways, as the paper does
+  const scale = zoomedIn() ? 1 : Math.min(1, (document.documentElement.clientWidth - 32) / w);
   cover.style.width = `${w}px`;
   cover.style.height = `${h}px`;
   cover.style.transform = `scale(${scale})`;
@@ -106,6 +107,7 @@ window.addEventListener('message', (e) => {
   const msg = e.data || {};
   if (msg.type === 'render') render(msg);
   else if (msg.type === 'scrollToLine') scrollToLine(msg.line);
+  else if (msg.type === 'zoom') setZoom(msg.zoom);
   else if (msg.type === 'reveal') {
     scrollToLine(msg.line);
     const b = [...blocks].reverse().find((x) => x.line <= msg.line);
@@ -119,6 +121,29 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 window.addEventListener('resize', () => { fitCover(); collectBlocks(); });
+
+// zoom (⌘+ / ⌘− in the editor window, settings.previewZoom): the whole frame, as a browser does,
+// keeping the same line at the top
+function zoomedIn() { return document.documentElement.classList.contains('qp-zoomed'); }
+function setZoom(z) {
+  const line = lineAtTop();
+  document.documentElement.style.zoom = String(z);
+  // above 100% the paper keeps its page width instead of shrinking to the pane: it scrolls sideways
+  document.documentElement.classList.toggle('qp-zoomed', z > 1);
+  fitCover();
+  collectBlocks();
+  if (window.scrollY > 0) scrollToLine(line);
+}
+// pinch on a trackpad, or Ctrl/⌘ + wheel: the window zooms the preview (not the page)
+let wheelAcc = 0;
+window.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  wheelAcc += e.deltaY;
+  if (Math.abs(wheelAcc) < 40) return;
+  post({ type: 'zoom-step', dir: wheelAcc < 0 ? 1 : -1 });
+  wheelAcc = 0;
+}, { passive: false });
 
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href]');

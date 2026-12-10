@@ -106,6 +106,10 @@ From the toolbar or the **View** menu:
 
 The preview uses the same template and the same engine as the PDF: what you see is what you print.
 
+**Zoom**: ⌘+ and ⌘− (or a pinch on the trackpad, or ⌘ or Ctrl + wheel over the pane) act on the pane you are using: in the text they
+change the font size, in the preview its zoom. The status bar shows both values; a click on one goes
+back to the default. The text size is also in **Settings**.
+
 ## Formatting
 
 The toolbar and the **Format** menu format the selected text: bold (⌘B), italic (⌘I),
@@ -374,6 +378,7 @@ Ctrl+Tab.
 | Export PDF, PDF preview | ⌘E, ⌘P |
 | Source, Split, Preview | ⌥⌘1, ⌥⌘2, ⌥⌘3 |
 | Outline | ⇧⌘O |
+| Zoom in, zoom out (text or preview) | ⌘+, ⌘− |
 | Find, replace | ⌘F, ⌥⌘F (Ctrl+H) |
 | Bold, italic, strikethrough | ⌘B, ⌘I, ⇧⌘X |
 | Inline code, link, image | ⌘\`, ⌘K, ⇧⌘I |

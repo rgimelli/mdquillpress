@@ -8,7 +8,8 @@ export const DEFAULTS = {
   theme: 'system',
   autosave: true,
   autosaveDelay: 2,
-  fontSize: 14,
+  fontSize: 14,                   // editor text, px (⌘+ / ⌘− in the editor)
+  previewZoom: 1,                 // live preview, 0.5…3 (⌘+ / ⌘− in the preview)
   lineNumbers: true,
   wrap: true,
   syncScroll: true,

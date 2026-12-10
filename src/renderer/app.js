@@ -162,6 +162,19 @@ async function boot() {
     for (const f of files) { const p = qp.pathForFile(f); if (/\.(md|markdown|mdown|mkd|txt)$/i.test(p)) qp.openPath(p); }
   });
   $('#st-template').addEventListener('click', () => qp.manageTemplates(currentTemplateId()));
+  $('#st-font').addEventListener('click', () => zoom(0, 'editor'));
+  $('#st-zoom').addEventListener('click', () => zoom(0, 'preview'));
+  // pinch on a trackpad, or Ctrl/⌘ + wheel, over the editor: its text size (not the page's zoom)
+  let wheelAcc = 0;
+  $('#editor-pane').addEventListener('wheel', (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) < 40) return;
+    zoom(wheelAcc < 0 ? 1 : -1, 'editor');
+    wheelAcc = 0;
+  }, { passive: false });
+  updateZoomStatus();
   if (isDirty()) { lastDirty = true; qp.setState(true); updateTitle(); }
 }
 
@@ -824,7 +837,10 @@ function onFrameMessage(e) {
   const msg = e.data || {};
   if (msg.type === 'frame-ready') {
     frameReady = true;
+    sendZoom();
     if (pendingRender) { $('#preview').contentWindow.postMessage(pendingRender, '*'); pendingRender = null; }
+  } else if (msg.type === 'zoom-step') {
+    zoom(msg.dir, 'preview');
   } else if (msg.type === 'scroll') {
     if (settings.syncScroll && activePane === 'preview' && settings.viewMode === 'split') ed.scrollToLine(view, msg.line);
   } else if (msg.type === 'link') {
@@ -873,6 +889,49 @@ function setViewMode(mode, persist = true) {
   settings.viewMode = mode;
   if (persist) qp.setSettings({ viewMode: mode });
   if (mode !== 'preview') requestAnimationFrame(() => view.requestMeasure());
+  updateZoomStatus();
+}
+
+// ------------------------------------------------------------------ zoom
+// ⌘+ / ⌘− act on the pane in use: in the editor the text size (settings.fontSize, also in
+// Settings), in the preview its zoom (settings.previewZoom). Both are settings: every window follows.
+const ZOOMS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+const FONT_MIN = 9, FONT_MAX = 32, FONT_DEFAULT = 14;
+
+function zoomPane() {
+  if (settings.viewMode === 'source') return 'editor';
+  if (settings.viewMode === 'preview') return 'preview';
+  return activePane;
+}
+
+/** dir: 1 bigger, -1 smaller, 0 back to the default. */
+function zoom(dir, pane = zoomPane()) {
+  if (pane === 'preview') {
+    const z = settings.previewZoom || 1;
+    const next = dir === 0 ? 1 : dir > 0 ? (ZOOMS.find((x) => x > z + 0.001) ?? z) : ([...ZOOMS].reverse().find((x) => x < z - 0.001) ?? z);
+    if (next !== z) qp.setSettings({ previewZoom: next });
+  } else {
+    const f = settings.fontSize || FONT_DEFAULT;
+    const next = dir === 0 ? FONT_DEFAULT : Math.min(FONT_MAX, Math.max(FONT_MIN, f + dir));
+    if (next !== f) qp.setSettings({ fontSize: next });
+  }
+}
+
+function sendZoom() {
+  if (frameReady) $('#preview').contentWindow.postMessage({ type: 'zoom', zoom: settings.previewZoom || 1 }, '*');
+}
+
+function updateZoomStatus() {
+  const mac = document.body.classList.contains('mac');
+  const hint = t('st.zoomHint', { keys: mac ? '⌘+ / ⌘−' : 'Ctrl++ / Ctrl+−' });
+  const f = $('#st-font');
+  const z = $('#st-zoom');
+  if (!f || !z) return;
+  f.textContent = t('st.font', { n: settings.fontSize || FONT_DEFAULT });
+  z.textContent = t('st.zoom', { n: Math.round((settings.previewZoom || 1) * 100) });
+  f.title = z.title = hint;
+  f.hidden = settings.viewMode === 'preview';
+  z.hidden = settings.viewMode === 'source';
 }
 
 function setupSplitter() {
@@ -981,7 +1040,7 @@ async function restoreShown() {
 // ------------------------------------------------------------------ commands
 let headingCycle = 0;
 async function command(cmd, arg) {
-  if (state.readOnly && !['save', 'saveAs', 'exportPdf', 'pdfPreview', 'find', 'view', 'settings', 'reveal', 'template', 'choosePrintTemplate', 'newFromTemplate', 'saveAsTemplate'].includes(cmd)) return;
+  if (state.readOnly && !['save', 'saveAs', 'exportPdf', 'pdfPreview', 'find', 'view', 'zoom', 'settings', 'reveal', 'template', 'choosePrintTemplate', 'newFromTemplate', 'saveAsTemplate'].includes(cmd)) return;
   if (viewInfo && ['save', 'saveAs', 'reveal'].includes(cmd)) return;     // a version is not saved from here
   switch (cmd) {
     case 'save': return save(false);
@@ -995,6 +1054,7 @@ async function command(cmd, arg) {
     case 'reveal': return qp.reveal();
     case 'settings': return openSettings();
     case 'view': return setViewMode(arg);
+    case 'zoom': return zoom(arg);
     case 'template': return chooseTemplate('preview', arg);
     case 'find': return ed.find(view, false);
     case 'replace': return ed.find(view, true);
@@ -1101,6 +1161,8 @@ function onSettings(s) {
   if (prev.wrap !== s.wrap) editor.setWrap(s.wrap);
   if (prev.lineNumbers !== s.lineNumbers) editor.setLineNumbers(s.lineNumbers);
   if (prev.fontSize !== s.fontSize) editor.setFontSize(s.fontSize);
+  if (prev.previewZoom !== s.previewZoom) sendZoom();
+  if (prev.fontSize !== s.fontSize || prev.previewZoom !== s.previewZoom) updateZoomStatus();
   document.body.classList.toggle('show-outline', !!s.outline);
   $('#btn-outline')?.classList.toggle('active', !!s.outline);
   if (prev.autosave !== s.autosave || prev.autosaveDelay !== s.autosaveDelay) { scheduleAutosave(); updateAutosaveButton(); }

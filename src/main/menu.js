@@ -135,8 +135,12 @@ export function buildMenu({ t, isMac, recent, recentProjects = [], settings, tem
           })),
         },
         { type: 'separator' },
-        { role: 'resetZoom', label: t('menu.resetZoom') }, { role: 'zoomIn', label: t('menu.zoomIn') },
-        { role: 'zoomOut', label: t('menu.zoomOut') },
+        // zoom of the pane in use (editor text or preview), not of the whole page: the page's layout
+        // must keep matching the window's (the column of open documents); ⌘0 is Paragraph
+        item(t('menu.resetZoom'), undefined, send('zoom', 0)),
+        item(t('menu.zoomIn'), 'CmdOrCtrl+Plus', send('zoom', 1)),
+        item(t('menu.zoomOut'), 'CmdOrCtrl+-', send('zoom', -1)),
+        item(t('menu.zoomIn'), 'CmdOrCtrl+=', send('zoom', 1), { visible: false, acceleratorWorksWhenHidden: true }),
         { type: 'separator' },
         { role: 'togglefullscreen', label: t('menu.fullscreen') },
         { role: 'toggleDevTools', label: t('menu.devtools') },

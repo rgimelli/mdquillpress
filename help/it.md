@@ -106,6 +106,11 @@ Dalla barra degli strumenti o dal menu **Vista**:
 
 L'anteprima usa lo stesso template e lo stesso motore del PDF: quello che vedi è quello che stampi.
 
+**Ingrandire**: ⌘+ e ⌘− (o due dita sul trackpad, o ⌘ o Ctrl + rotella sopra il pannello) agiscono sul pannello che stai usando: nel testo
+cambiano la dimensione del carattere, nell'anteprima lo zoom. La barra di stato mostra i due valori;
+un clic su uno torna al valore predefinito. La dimensione del testo si sceglie anche in
+**Impostazioni**.
+
 ## Formattare
 
 La barra degli strumenti e il menu **Formato** applicano la formattazione al testo selezionato:
@@ -384,6 +389,7 @@ Su Windows e Linux ⌘ è Ctrl, ⌥ è Alt e ⇧ è Maiusc; ⌃1…⌃9 diventan
 | Esporta PDF, anteprima PDF | ⌘E, ⌘P |
 | Sorgente, Affiancata, Anteprima | ⌥⌘1, ⌥⌘2, ⌥⌘3 |
 | Struttura | ⇧⌘O |
+| Ingrandisci, riduci (testo o anteprima) | ⌘+, ⌘− |
 | Trova, sostituisci | ⌘F, ⌥⌘F (Ctrl+H) |
 | Grassetto, corsivo, barrato | ⌘B, ⌘I, ⇧⌘X |
 | Codice in linea, link, immagine | ⌘\`, ⌘K, ⇧⌘I |
